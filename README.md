@@ -1,12 +1,28 @@
+<div align="center">
+
+<p><a href="https://drive.google.com/drive/folders/1aNht4-3zNclrdiIk4wFi7Pp6pz-_BBuo"><img src="https://img.shields.io/badge/MAPPE%20BRM5-GOOGLE%20DRIVE-2ea44f?style=for-the-badge" alt="Mappe BRM5 su Google Drive"></a></p>
+
+<img src="immagini/operazione.webp" width="100%" alt="Operazione d'esempio disegnata con OPSROGER-TAK sulla mappa di Sawang">
+
 # OPSROGER-TAK
 
-**Italiano** · [English](README.en.md)
+**La mappa tattica condivisa della squadra: unità, percorsi e piani, in diretta per tutti.**
 
-Mappa tattica condivisa per squadre di *Blackhawk Rescue Mission 5* (Roblox). Funziona nel browser, in italiano e in inglese.
+<p>
+<a href="https://github.com/YCong14/OPSROGER-TAK/stargazers"><img src="https://img.shields.io/github/stars/YCong14/OPSROGER-TAK?style=flat" alt="Stelle"></a>
+<a href="LICENSE"><img src="https://img.shields.io/github/license/YCong14/OPSROGER-TAK?style=flat" alt="Licenza"></a>
+<a href="https://github.com/YCong14/OPSROGER-TAK/commits"><img src="https://img.shields.io/github/last-commit/YCong14/OPSROGER-TAK?style=flat" alt="Ultimo aggiornamento"></a>
+<img src="https://img.shields.io/badge/JavaScript-f7df1e?style=flat&logo=javascript&logoColor=black" alt="JavaScript">
+<img src="https://img.shields.io/badge/Supabase-3ecf8e?style=flat&logo=supabase&logoColor=white" alt="Supabase">
+</p>
 
-**Basato su [RO-TAK](https://github.com/rice-evans/RO-TAK) di rice-evans.** Progetto di fan, non ufficiale.
+<p><a href="https://opsroger-tak.vercel.app"><img src="https://img.shields.io/badge/APRI%20LA%20MAPPA-1f6feb?style=for-the-badge" alt="Apri la mappa"></a></p>
 
-![Schermata d'ingresso](immagini/ingresso.jpg)
+**Italiano** · [English](README.en.md) · [Installazione](#installazione) · [Crediti](CREDITI.md) · [Licenza](LICENSE)
+
+Basato su [RO-TAK](https://github.com/rice-evans/RO-TAK) di rice-evans. Progetto di fan per *Blackhawk Rescue Mission 5*, non ufficiale.
+
+</div>
 
 ## Cosa fa
 
@@ -18,7 +34,15 @@ Mappa tattica condivisa per squadre di *Blackhawk Rescue Mission 5* (Roblox). Fu
 - Mappe di Ronograd e Sawang, più le proprie
 - Vista 3D del terreno
 
-![Ronograd in 3D](immagini/ronograd-3d.jpg)
+| Pagina iniziale | Vista 3D di Ronograd |
+|---|---|
+| ![Pagina iniziale](immagini/ingresso.jpg) | ![Vista 3D di Ronograd](immagini/ronograd-3d.jpg) |
+
+## Cosa non fa
+
+- Non tocca il gioco: è una pagina web separata, non legge e non modifica Roblox
+- Non chiede email né registrazione: per le stanze bastano un nome e il codice squadra
+- Senza codice squadra si può usare da soli, ma non entrare nelle stanze
 
 ## Cosa è cambiato rispetto a RO-TAK
 

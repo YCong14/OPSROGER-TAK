@@ -1,12 +1,28 @@
+<div align="center">
+
+<p><a href="https://drive.google.com/drive/folders/1aNht4-3zNclrdiIk4wFi7Pp6pz-_BBuo"><img src="https://img.shields.io/badge/BRM5%20MAPS-GOOGLE%20DRIVE-2ea44f?style=for-the-badge" alt="BRM5 maps on Google Drive"></a></p>
+
+<img src="immagini/operazione.webp" width="100%" alt="Example operation drawn with OPSROGER-TAK on the Sawang map">
+
 # OPSROGER-TAK
 
-[Italiano](README.md) · **English**
+**The squad's shared tactical map: units, routes and plans, live for everyone.**
 
-Shared tactical map for *Blackhawk Rescue Mission 5* (Roblox) squads. It runs in the browser, in Italian and English.
+<p>
+<a href="https://github.com/YCong14/OPSROGER-TAK/stargazers"><img src="https://img.shields.io/github/stars/YCong14/OPSROGER-TAK?style=flat" alt="Stars"></a>
+<a href="LICENSE"><img src="https://img.shields.io/github/license/YCong14/OPSROGER-TAK?style=flat" alt="License"></a>
+<a href="https://github.com/YCong14/OPSROGER-TAK/commits"><img src="https://img.shields.io/github/last-commit/YCong14/OPSROGER-TAK?style=flat" alt="Last update"></a>
+<img src="https://img.shields.io/badge/JavaScript-f7df1e?style=flat&logo=javascript&logoColor=black" alt="JavaScript">
+<img src="https://img.shields.io/badge/Supabase-3ecf8e?style=flat&logo=supabase&logoColor=white" alt="Supabase">
+</p>
 
-**Based on [RO-TAK](https://github.com/rice-evans/RO-TAK) by rice-evans.** Unofficial fan project.
+<p><a href="https://opsroger-tak.vercel.app"><img src="https://img.shields.io/badge/OPEN%20THE%20MAP-1f6feb?style=for-the-badge" alt="Open the map"></a></p>
 
-![Home page](immagini/ingresso-en.jpg)
+[Italiano](README.md) · **English** · [Setup](#setup) · [Credits](CREDITS.md) · [License](LICENSE)
+
+Based on [RO-TAK](https://github.com/rice-evans/RO-TAK) by rice-evans. Unofficial fan project for *Blackhawk Rescue Mission 5*.
+
+</div>
 
 ## Features
 
@@ -18,7 +34,15 @@ Shared tactical map for *Blackhawk Rescue Mission 5* (Roblox) squads. It runs in
 - Ronograd and Sawang maps, plus your own
 - 3D terrain view
 
-![Ronograd in 3D](immagini/ronograd-3d.jpg)
+| Home page | 3D view of Ronograd |
+|---|---|
+| ![Home page](immagini/ingresso-en.jpg) | ![3D view of Ronograd](immagini/ronograd-3d.jpg) |
+
+## What it does not do
+
+- It does not touch the game: it is a separate web page that neither reads nor changes Roblox
+- It does not ask for an email or sign-up: rooms only need a name and the team code
+- Without the team code you can use it alone, but you cannot join rooms
 
 ## What changed from RO-TAK
 
