@@ -254,6 +254,7 @@
     const d = el('div', 'sqlib');
     d.appendChild(el('div', 'pe', 'My maps'));
     d.appendChild(btn('Add my maps', '', () => libIn.click()));
+    if (!IS_ELECTRON && location.protocol !== 'file:') d.appendChild(btn('Create your map', '', () => { location.href = 'crea.html'; })); // da una foto dall'alto a una mappa disegnata
     if (!mine.length) d.appendChild(el('div', 'pe', 'Choose one or more images. They stay saved in this browser.'));
     mine.forEach(m => { const n = base(m.name), r = el('div', 'srowi'); r.append(nameField(m), ...[guarded('Open', () => openMap(n, async () => m.blob)), btn('✕', 'alt', () => op('maps', 'readwrite', s => s.delete(m.id)).then(refresh), 'Remove from library')]); d.appendChild(r); });
     d.appendChild(el('div', 'pe', 'Included maps'));
