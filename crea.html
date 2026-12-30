@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#0b0d0c">
+<title>Crea la tua mappa · OPSROGER-TAK</title>
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/crea.css">
+</head>
+<body class="vuota">
+<header>
+  <a id="indietro" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>OPSROGER-TAK</span></a>
+  <h1 data-t="titolo"></h1>
+  <div id="lingua"><button type="button" data-l="it">IT</button><button type="button" data-l="en">EN</button></div>
+</header>
+
+<main id="inizio">
+  <div id="cade">
+    <img src="img/unidb.webp" alt="" width="105" height="101">
+    <h2 data-t="invito"></h2>
+    <p data-t="spiega"></p>
+    <div class="fila"><button type="button" class="pieno" id="scegli" data-t="scegli"></button><button type="button" id="esempio" data-t="provaEs"></button></div>
+    <button type="button" id="riprendi" hidden></button>
+    <ul><li data-t="c1"></li><li data-t="c2"></li><li data-t="c3"></li></ul>
+  </div>
+  <input type="file" id="file" accept="image/*" hidden>
+</main>
+
+<div id="lavoro">
+  <section id="tavolo">
+    <canvas id="c"></canvas>
+    <div id="vista" role="group"><button type="button" data-v="foto" data-t="vFoto"></button><button type="button" data-v="meta" data-t="vMeta"></button><button type="button" data-v="mappa" data-t="vMappa"></button></div>
+    <div id="taglio" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+    <div id="storia"><button type="button" id="ind" data-a="annulla"><svg viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 0 12h-2" transform="translate(0 -3)"/></svg></button><button type="button" id="rif" data-a="ripeti"><svg viewBox="0 0 24 24"><path d="M15 7l5 5-5 5M20 12H10a6 6 0 0 0 0 12h2" transform="translate(0 -3)"/></svg></button><button type="button" id="tutta" data-a="inquadra"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+    <div id="stato" role="status" aria-live="polite"></div>
+    <div id="guida"></div>
+  </section>
+  <aside>
+    <section><h2 data-t="p1"></h2><p data-t="p1t"></p><div id="classi"></div><button type="button" class="testo" id="togliEs" data-t="togliEs"></button></section>
+    <section><h2 data-t="p2"></h2><div class="fila due" id="stili"><button type="button" data-s="chiara"><i class="st1"></i><span data-t="chiara"></span></button><button type="button" data-s="scura"><i class="st2"></i><span data-t="scura"></span></button></div>
+      <label><span data-t="dettaglio"></span><input type="range" id="dettaglio" min="1" max="5" step="1"></label>
+      <label><span data-t="unisci"></span><input type="range" id="unisci" min="0" max="30" step="2"></label>
+      <label><span data-t="piccoli"></span><input type="range" id="piccoli" min="0" max="10" step="1"></label></section>
+    <section><h2 data-t="p3"></h2><p data-t="p3t"></p><div class="attrezzi" id="attrezzi"><button type="button" data-u="pennello" data-t="uPen"></button><button type="button" data-u="strada" data-t="uStr"></button><button type="button" data-u="edificio" data-t="uEdi"></button><button type="button" data-u="togli" data-t="uTog"></button></div>
+      <label id="lGrossezza"><span data-t="grossezza"></span><input type="range" id="grossezza" min="4" max="90" step="1"></label></section>
+    <section><h2 data-t="p4"></h2><input type="text" id="nome" maxlength="60" autocomplete="off"><button type="button" class="pieno largo" id="apri" data-t="apri"></button><div class="fila"><button type="button" class="largo" id="tieni" data-t="tieni"></button><button type="button" class="largo" id="scarica" data-t="scarica"></button></div><p class="nota" data-t="privata"></p><button type="button" class="testo" id="altra" data-t="altra"></button></section>
+  </aside>
+</div>
+<script src="js/ponte.js"></script>
+<script src="js/crea-disegno.js"></script>
+<script src="js/crea.js"></script>
+</body>
+</html>
