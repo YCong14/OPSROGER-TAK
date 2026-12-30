@@ -33,11 +33,33 @@ Basato su [RO-TAK](https://github.com/rice-evans/RO-TAK) di rice-evans. Progetto
 | **Piani** | Fino a otto per stanza, più i punti d’interesse con descrizione |
 | **Attività** | Chi ha fatto cosa, con ripristino dei segni cancellati |
 | **Mappe** | Ronograd e Sawang, più le proprie |
+| **Crea la tua mappa** | Da una foto dall’alto a una mappa disegnata: insegni i colori, il programma disegna, tu correggi |
 | **Vista 3D** | Il rilievo del terreno, da girare liberamente |
 
 | Pagina iniziale | Ronograd in 3D |
 |:---:|:---:|
 | ![Pagina iniziale](immagini/ingresso.jpg) | ![Ronograd 3D](immagini/ronograd-3d.jpg) |
+
+## Crea la tua mappa
+
+![A sinistra la foto, a destra la mappa disegnata](immagini/crea.webp)
+
+Funziona tutto nel browser: la foto non viene inviata a nessuno.
+
+## Cosa abbiamo fatto
+
+- [x] **La base:** RO-TAK in italiano e inglese, con la nostra grafica
+- [x] **Le stanze:** host, editor e cinque squadre in tempo reale, con codice squadra
+- [x] **La sala operativa:** operazioni, piani, punti d’interesse e registro delle attività
+- [x] **Le mappe:** Ronograd con le misure e Sawang con la griglia
+- [x] **La radio:** [OPSROGER Radio](https://github.com/YCong14/OPSROGER-RADIO), con la mappa al centro
+- [x] **Crea la tua mappa, tappa 1:** da una foto a una mappa disegnata
+
+**In programma**
+
+- [ ] Crea la tua mappa, tappa 2: unire più foto, togliere la nebbia, coordinate del gioco
+- [ ] Griglia di Sawang precisa
+- [ ] Mappe 3D più dettagliate
 
 ## Due strumenti, una sala operativa
 
@@ -62,7 +84,7 @@ Funzionano anche da soli. Insieme, la radio mostra la mappa al centro e si parla
 <summary><b>Cosa è cambiato rispetto a RO-TAK</b></summary>
 <br>
 
-Aggiunti: italiano, squadre, piani, operazioni, registro delle attività, vista 3D, barra degli strumenti laterale, modifiche che non si perdono senza rete e accesso con codice squadra. Tolta l'importazione da Miro. Il codice è diviso in file per area.
+Aggiunti: italiano, squadre, piani, operazioni, registro delle attività, vista 3D, creazione di mappe da una foto, barra degli strumenti laterale, modifiche che non si perdono senza rete e accesso con codice squadra. Tolta l'importazione da Miro. Il codice è diviso in file per area.
 
 </details>
 
@@ -90,6 +112,7 @@ Serve un account gratuito su [Supabase](https://supabase.com) e uno spazio per s
 - Provato con pochi utenti reali. Il piano gratuito di Supabase limita i messaggi al secondo.
 - Le quote di Ronograd sono quasi tutte stime: una sola è misurata.
 - La posizione della griglia di Sawang è approssimativa, circa 50 metri.
+- Crea la tua mappa sbaglia più spesso con la neve, la nebbia e le foto piccole: lì serve correggere a mano.
 - Il codice squadra protegge le stanze, ma non va usato per dati riservati.
 
 </details>

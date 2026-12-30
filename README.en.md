@@ -33,11 +33,33 @@ Based on [RO-TAK](https://github.com/rice-evans/RO-TAK) by rice-evans. Unofficia
 | **Plans** | Up to eight per room, plus points of interest with descriptions |
 | **Activity** | Who did what, with recovery of deleted marks |
 | **Maps** | Ronograd and Sawang, plus your own |
+| **Create your map** | From an aerial photo to a drawn map: teach it the colours, it draws, you fix the rest |
 | **3D view** | The terrain, free to rotate |
 
 | Home page | Ronograd in 3D |
 |:---:|:---:|
 | ![Home page](immagini/ingresso-en.jpg) | ![Ronograd 3D](immagini/ronograd-3d.jpg) |
+
+## Create your map
+
+![The photo on the left, the drawn map on the right](immagini/crea-en.webp)
+
+Everything runs in the browser: the photo is never sent to anyone.
+
+## What we have built
+
+- [x] **The base:** RO-TAK in Italian and English, with our own look
+- [x] **Rooms:** host, editors and five squads in real time, with a team code
+- [x] **The operations room:** operations, plans, points of interest and an activity log
+- [x] **The maps:** Ronograd with measurements and Sawang with its grid
+- [x] **The radio:** [OPSROGER Radio](https://github.com/YCong14/OPSROGER-RADIO), with the map in the centre
+- [x] **Create your map, stage 1:** from a photo to a drawn map
+
+**Planned**
+
+- [ ] Create your map, stage 2: joining several photos, removing haze, game coordinates
+- [ ] An accurate Sawang grid
+- [ ] More detailed 3D maps
 
 ## Two tools, one operations room
 
@@ -62,7 +84,7 @@ Each works on its own. Together, the radio shows the map in the middle and you t
 <summary><b>What changed from RO-TAK</b></summary>
 <br>
 
-Added: Italian, squads, plans, operations, activity log, 3D view, side toolbar, edits that survive a lost connection, and access with a team code. Removed: Miro import. The code is split into one file per area.
+Added: Italian, squads, plans, operations, activity log, 3D view, making maps from a photo, side toolbar, edits that survive a lost connection, and access with a team code. Removed: Miro import. The code is split into one file per area.
 
 </details>
 
@@ -97,6 +119,7 @@ You need a free [Supabase](https://supabase.com) account and static hosting, for
 - Tested with only a few real users. The free Supabase plan limits messages per second.
 - Almost all Ronograd heights are estimates: only one was measured.
 - The Sawang grid position is approximate, about 50 metres.
+- Create your map makes more mistakes with snow, haze and small photos: expect to fix those by hand.
 - The team code protects the rooms, but do not use it for confidential data.
 
 </details>
