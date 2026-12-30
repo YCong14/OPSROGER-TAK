@@ -34,6 +34,7 @@ Based on [RO-TAK](https://github.com/rice-evans/RO-TAK) by rice-evans. Unofficia
 | **Activity** | Who did what, with recovery of deleted marks |
 | **Maps** | Ronograd and Sawang, plus your own |
 | **Create your map** | From an aerial photo to a drawn map: teach it the colours, it draws, you fix the rest |
+| **Squad guide** | [How to sign in, what each role does and which keys to use](https://opsroger-tak.vercel.app/guida.html?l=en) |
 | **3D view** | The terrain, free to rotate |
 
 | Home page | Ronograd in 3D |

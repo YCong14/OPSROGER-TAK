@@ -34,6 +34,7 @@ Basato su [RO-TAK](https://github.com/rice-evans/RO-TAK) di rice-evans. Progetto
 | **Attività** | Chi ha fatto cosa, con ripristino dei segni cancellati |
 | **Mappe** | Ronograd e Sawang, più le proprie |
 | **Crea la tua mappa** | Da una foto dall’alto a una mappa disegnata: insegni i colori, il programma disegna, tu correggi |
+| **Guida per la squadra** | [Come si entra, cosa fa ogni ruolo e quali tasti usare](https://opsroger-tak.vercel.app/guida.html) |
 | **Vista 3D** | Il rilievo del terreno, da girare liberamente |
 
 | Pagina iniziale | Ronograd in 3D |
