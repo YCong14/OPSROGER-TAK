@@ -53,6 +53,7 @@ Funziona tutto nel browser: la foto non viene inviata a nessuno.
 - [x] **La sala operativa:** operazioni, piani, punti d’interesse e registro delle attività
 - [x] **Le mappe:** Ronograd con le misure e Sawang con la griglia
 - [x] **La radio:** [OPSROGER Radio](https://github.com/YCong14/OPSROGER-RADIO), con la mappa al centro
+- [x] **I ruoli in radio:** chi sente chi, come in una vera rete radio ([tutti i ruoli](https://github.com/YCong14/OPSROGER-RADIO#ruoli-chi-sente-chi))
 - [x] **Crea la tua mappa, tappa 1:** da una foto a una mappa disegnata
 
 **In programma**

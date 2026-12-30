@@ -53,6 +53,7 @@ Everything runs in the browser: the photo is never sent to anyone.
 - [x] **The operations room:** operations, plans, points of interest and an activity log
 - [x] **The maps:** Ronograd with measurements and Sawang with its grid
 - [x] **The radio:** [OPSROGER Radio](https://github.com/YCong14/OPSROGER-RADIO), with the map in the centre
+- [x] **Radio roles:** who hears whom, as in a real radio net ([all the roles](https://github.com/YCong14/OPSROGER-RADIO/blob/main/README.en.md#roles-who-hears-whom))
 - [x] **Create your map, stage 1:** from a photo to a drawn map
 
 **Planned**
