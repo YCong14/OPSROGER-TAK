@@ -1,54 +1,74 @@
 <div align="center">
 
-<p><a href="https://drive.google.com/drive/folders/1aNht4-3zNclrdiIk4wFi7Pp6pz-_BBuo"><img src="https://img.shields.io/badge/BRM5%20MAPS-GOOGLE%20DRIVE-2ea44f?style=for-the-badge" alt="BRM5 maps on Google Drive"></a></p>
-
-<img src="immagini/operazione.webp" width="100%" alt="Example operation drawn with OPSROGER-TAK on the Sawang map">
-
-# OPSROGER-TAK
+<img src="immagini/banner.webp" width="100%" alt="OPSROGER-TAK">
 
 **The squad's shared tactical map: units, routes and plans, live for everyone.**
 
 <p>
-<a href="https://github.com/YCong14/OPSROGER-TAK/stargazers"><img src="https://img.shields.io/github/stars/YCong14/OPSROGER-TAK?style=flat" alt="Stars"></a>
-<a href="LICENSE"><img src="https://img.shields.io/github/license/YCong14/OPSROGER-TAK?style=flat" alt="License"></a>
-<a href="https://github.com/YCong14/OPSROGER-TAK/commits"><img src="https://img.shields.io/github/last-commit/YCong14/OPSROGER-TAK?style=flat" alt="Last update"></a>
-<img src="https://img.shields.io/badge/JavaScript-f7df1e?style=flat&logo=javascript&logoColor=black" alt="JavaScript">
-<img src="https://img.shields.io/badge/Supabase-3ecf8e?style=flat&logo=supabase&logoColor=white" alt="Supabase">
+<a href="https://opsroger-tak.vercel.app"><img src="https://img.shields.io/badge/OPEN-THE%20MAP-d4af5a?style=for-the-badge&labelColor=1c1c1a" alt="Open the map"></a>
+<a href="https://drive.google.com/drive/folders/1aNht4-3zNclrdiIk4wFi7Pp6pz-_BBuo"><img src="https://img.shields.io/badge/BRM5%20MAPS-GOOGLE%20DRIVE-d4af5a?style=for-the-badge&labelColor=1c1c1a" alt="BRM5 maps on Google Drive"></a>
 </p>
 
-<p><a href="https://opsroger-tak.vercel.app"><img src="https://img.shields.io/badge/OPEN%20THE%20MAP-1f6feb?style=for-the-badge" alt="Open the map"></a></p>
+<p>
+<a href="https://github.com/YCong14/OPSROGER-TAK/stargazers"><img src="https://img.shields.io/github/stars/YCong14/OPSROGER-TAK?style=flat-square&labelColor=1c1c1a&color=d4af5a" alt="Stars"></a>
+<a href="LICENSE"><img src="https://img.shields.io/github/license/YCong14/OPSROGER-TAK?style=flat-square&labelColor=1c1c1a&color=d4af5a" alt="License"></a>
+<a href="https://github.com/YCong14/OPSROGER-TAK/commits"><img src="https://img.shields.io/github/last-commit/YCong14/OPSROGER-TAK?style=flat-square&labelColor=1c1c1a&color=d4af5a" alt="Last update"></a>
+</p>
 
-[Italiano](README.md) · **English** · [Setup](#setup) · [Credits](CREDITS.md) · [License](LICENSE)
+[Italiano](README.md) · **English** · [Credits](CREDITS.md) · [License](LICENSE)
 
 Based on [RO-TAK](https://github.com/rice-evans/RO-TAK) by rice-evans. Unofficial fan project for *Blackhawk Rescue Mission 5*.
 
 </div>
 
+![An example plan on the Sawang map](immagini/mappa-en.webp)
+
 ## Features
 
-- Real-time rooms with a host, editors and five squads
-- American (MIL-STD-2525) and NATO (APP-6) symbols to drag onto the map
-- Operations with a briefing, objectives to tick off and an archive
-- Up to eight plans per room, and points of interest with descriptions
-- A log of who did what, with recovery of deleted marks
-- Ronograd and Sawang maps, plus your own
-- 3D terrain view
-
-| Home page | 3D view of Ronograd |
+| Tool | What it is for |
 |---|---|
-| ![Home page](immagini/ingresso-en.jpg) | ![3D view of Ronograd](immagini/ronograd-3d.jpg) |
+| **Real-time rooms** | A host, editors and five squads on the same map |
+| **Military symbols** | American (MIL-STD-2525) and NATO (APP-6), drag and drop |
+| **Operations** | Briefing, objectives to tick off and an archive |
+| **Plans** | Up to eight per room, plus points of interest with descriptions |
+| **Activity** | Who did what, with recovery of deleted marks |
+| **Maps** | Ronograd and Sawang, plus your own |
+| **3D view** | The terrain, free to rotate |
 
-## What it does not do
+| Home page | Ronograd in 3D |
+|:---:|:---:|
+| ![Home page](immagini/ingresso-en.jpg) | ![Ronograd 3D](immagini/ronograd-3d.jpg) |
+
+## Two tools, one operations room
+
+| **OPSROGER-TAK** (you are here)<br>The shared tactical map | [**OPSROGER Radio**](https://github.com/YCong14/OPSROGER-RADIO)<br>The radio, with the map in the middle |
+|:---:|:---:|
+
+Each works on its own. Together, the radio shows the map in the middle and you talk without leaving it.
+
+## More
+
+<details>
+<summary><b>What it does not do</b></summary>
+<br>
 
 - It does not touch the game: it is a separate web page that neither reads nor changes Roblox
 - It does not ask for an email or sign-up: rooms only need a name and the team code
 - Without the team code you can use it alone, but you cannot join rooms
 
-## What changed from RO-TAK
+</details>
+
+<details>
+<summary><b>What changed from RO-TAK</b></summary>
+<br>
 
 Added: Italian, squads, plans, operations, activity log, 3D view, side toolbar, edits that survive a lost connection, and access with a team code. Removed: Miro import. The code is split into one file per area.
 
-## Setup
+</details>
+
+<details>
+<summary><b>Setup</b></summary>
+<br>
 
 You need a free [Supabase](https://supabase.com) account and static hosting, for example [Vercel](https://vercel.com). Without Supabase the app still works, but only for one person.
 
@@ -68,12 +88,18 @@ You need a free [Supabase](https://supabase.com) account and static hosting, for
 
 > **Never publish** the SQL file with your team code in it, or the Supabase `sb_secret_` key.
 
-## Known limits
+</details>
+
+<details>
+<summary><b>Known limits</b></summary>
+<br>
 
 - Tested with only a few real users. The free Supabase plan limits messages per second.
 - Almost all Ronograd heights are estimates: only one was measured.
 - The Sawang grid position is approximate, about 50 metres.
 - The team code protects the rooms, but do not use it for confidential data.
+
+</details>
 
 ## License
 

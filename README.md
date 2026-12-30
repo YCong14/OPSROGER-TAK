@@ -1,54 +1,74 @@
 <div align="center">
 
-<p><a href="https://drive.google.com/drive/folders/1aNht4-3zNclrdiIk4wFi7Pp6pz-_BBuo"><img src="https://img.shields.io/badge/MAPPE%20BRM5-GOOGLE%20DRIVE-2ea44f?style=for-the-badge" alt="Mappe BRM5 su Google Drive"></a></p>
-
-<img src="immagini/operazione.webp" width="100%" alt="Operazione d'esempio disegnata con OPSROGER-TAK sulla mappa di Sawang">
-
-# OPSROGER-TAK
+<img src="immagini/banner.webp" width="100%" alt="OPSROGER-TAK">
 
 **La mappa tattica condivisa della squadra: unità, percorsi e piani, in diretta per tutti.**
 
 <p>
-<a href="https://github.com/YCong14/OPSROGER-TAK/stargazers"><img src="https://img.shields.io/github/stars/YCong14/OPSROGER-TAK?style=flat" alt="Stelle"></a>
-<a href="LICENSE"><img src="https://img.shields.io/github/license/YCong14/OPSROGER-TAK?style=flat" alt="Licenza"></a>
-<a href="https://github.com/YCong14/OPSROGER-TAK/commits"><img src="https://img.shields.io/github/last-commit/YCong14/OPSROGER-TAK?style=flat" alt="Ultimo aggiornamento"></a>
-<img src="https://img.shields.io/badge/JavaScript-f7df1e?style=flat&logo=javascript&logoColor=black" alt="JavaScript">
-<img src="https://img.shields.io/badge/Supabase-3ecf8e?style=flat&logo=supabase&logoColor=white" alt="Supabase">
+<a href="https://opsroger-tak.vercel.app"><img src="https://img.shields.io/badge/APRI-LA%20MAPPA-d4af5a?style=for-the-badge&labelColor=1c1c1a" alt="Apri la mappa"></a>
+<a href="https://drive.google.com/drive/folders/1aNht4-3zNclrdiIk4wFi7Pp6pz-_BBuo"><img src="https://img.shields.io/badge/MAPPE%20BRM5-GOOGLE%20DRIVE-d4af5a?style=for-the-badge&labelColor=1c1c1a" alt="Mappe BRM5 su Google Drive"></a>
 </p>
 
-<p><a href="https://opsroger-tak.vercel.app"><img src="https://img.shields.io/badge/APRI%20LA%20MAPPA-1f6feb?style=for-the-badge" alt="Apri la mappa"></a></p>
+<p>
+<a href="https://github.com/YCong14/OPSROGER-TAK/stargazers"><img src="https://img.shields.io/github/stars/YCong14/OPSROGER-TAK?style=flat-square&labelColor=1c1c1a&color=d4af5a" alt="Stelle"></a>
+<a href="LICENSE"><img src="https://img.shields.io/github/license/YCong14/OPSROGER-TAK?style=flat-square&labelColor=1c1c1a&color=d4af5a" alt="Licenza"></a>
+<a href="https://github.com/YCong14/OPSROGER-TAK/commits"><img src="https://img.shields.io/github/last-commit/YCong14/OPSROGER-TAK?style=flat-square&labelColor=1c1c1a&color=d4af5a" alt="Ultimo aggiornamento"></a>
+</p>
 
-**Italiano** · [English](README.en.md) · [Installazione](#installazione) · [Crediti](CREDITI.md) · [Licenza](LICENSE)
+**Italiano** · [English](README.en.md) · [Crediti](CREDITI.md) · [Licenza](LICENSE)
 
 Basato su [RO-TAK](https://github.com/rice-evans/RO-TAK) di rice-evans. Progetto di fan per *Blackhawk Rescue Mission 5*, non ufficiale.
 
 </div>
 
+![Un piano di esempio sulla mappa di Sawang](immagini/mappa.webp)
+
 ## Cosa fa
 
-- Stanze in tempo reale con host, editor e cinque squadre
-- Simboli americani (MIL-STD-2525) e NATO (APP-6) da trascinare
-- Operazioni con briefing, obiettivi da spuntare e archivio
-- Fino a otto piani per stanza e punti d'interesse con descrizione
-- Registro di chi ha fatto cosa, con ripristino dei segni cancellati
-- Mappe di Ronograd e Sawang, più le proprie
-- Vista 3D del terreno
-
-| Pagina iniziale | Vista 3D di Ronograd |
+| Strumento | A cosa serve |
 |---|---|
-| ![Pagina iniziale](immagini/ingresso.jpg) | ![Vista 3D di Ronograd](immagini/ronograd-3d.jpg) |
+| **Stanze in tempo reale** | Host, editor e cinque squadre, sulla stessa mappa |
+| **Simboli militari** | Americani (MIL-STD-2525) e NATO (APP-6), da trascinare |
+| **Operazioni** | Briefing, obiettivi da spuntare e archivio |
+| **Piani** | Fino a otto per stanza, più i punti d’interesse con descrizione |
+| **Attività** | Chi ha fatto cosa, con ripristino dei segni cancellati |
+| **Mappe** | Ronograd e Sawang, più le proprie |
+| **Vista 3D** | Il rilievo del terreno, da girare liberamente |
 
-## Cosa non fa
+| Pagina iniziale | Ronograd in 3D |
+|:---:|:---:|
+| ![Pagina iniziale](immagini/ingresso.jpg) | ![Ronograd 3D](immagini/ronograd-3d.jpg) |
+
+## Due strumenti, una sala operativa
+
+| **OPSROGER-TAK** (sei qui)<br>La mappa tattica condivisa | [**OPSROGER Radio**](https://github.com/YCong14/OPSROGER-RADIO)<br>La radio, con la mappa al centro |
+|:---:|:---:|
+
+Funzionano anche da soli. Insieme, la radio mostra la mappa al centro e si parla senza lasciarla.
+
+## Per saperne di più
+
+<details>
+<summary><b>Cosa non fa</b></summary>
+<br>
 
 - Non tocca il gioco: è una pagina web separata, non legge e non modifica Roblox
 - Non chiede email né registrazione: per le stanze bastano un nome e il codice squadra
 - Senza codice squadra si può usare da soli, ma non entrare nelle stanze
 
-## Cosa è cambiato rispetto a RO-TAK
+</details>
+
+<details>
+<summary><b>Cosa è cambiato rispetto a RO-TAK</b></summary>
+<br>
 
 Aggiunti: italiano, squadre, piani, operazioni, registro delle attività, vista 3D, barra degli strumenti laterale, modifiche che non si perdono senza rete e accesso con codice squadra. Tolta l'importazione da Miro. Il codice è diviso in file per area.
 
-## Installazione
+</details>
+
+<details>
+<summary><b>Installazione</b></summary>
+<br>
 
 Serve un account gratuito su [Supabase](https://supabase.com) e uno spazio per siti statici, per esempio [Vercel](https://vercel.com). Senza Supabase l'app funziona lo stesso, ma solo da soli.
 
@@ -61,12 +81,18 @@ Serve un account gratuito su [Supabase](https://supabase.com) e uno spazio per s
 
 > **Non pubblicare mai** il file SQL con dentro il tuo codice squadra, né la chiave `sb_secret_` di Supabase.
 
-## Limiti noti
+</details>
+
+<details>
+<summary><b>Limiti noti</b></summary>
+<br>
 
 - Provato con pochi utenti reali. Il piano gratuito di Supabase limita i messaggi al secondo.
 - Le quote di Ronograd sono quasi tutte stime: una sola è misurata.
 - La posizione della griglia di Sawang è approssimativa, circa 50 metri.
 - Il codice squadra protegge le stanze, ma non va usato per dati riservati.
+
+</details>
 
 ## Licenza
 
