@@ -36,7 +36,7 @@
 .sqlib { display: flex; flex-direction: column; gap: 4px; }
 .sqcred { color: #888; font-size: 11px; grid-column: 1 / -1; user-select: text; -webkit-user-select: text; }
 @media (max-width: 760px) {
-  #units { left: 8px; right: 8px; width: auto; top: auto; bottom: calc(var(--tb, 44px) + 18px + env(safe-area-inset-bottom)); height: 46%; }
+  #units { left: 8px; right: 8px; width: auto; top: auto; bottom: calc(var(--tb, 44px) + 18px + env(safe-area-inset-bottom)); height: 60%; }
   #uList .u-grid { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); }
   #stage.units #clock, #stage.units #mm, #stage.units #coord, #stage.units #credit { left: 14px; }
   #symbar { flex-direction: column; } #symbar i { display: none; }
@@ -131,14 +131,14 @@ html.web #toolbar.more { -webkit-mask-image: linear-gradient(#000 calc(100% - 44
 
 /* ---------- Vista 3D e quote ---------- */
 #c3, #o3 { position: absolute; inset: 0; width: 100%; height: 100%; display: none; } #o3 { touch-action: none; cursor: grab; } #o3:active { cursor: grabbing; } #stage.v3 #c3, #stage.v3 #o3 { display: block; }
-#stage.v3 :is(#nav, #mm, #coord, #selbar, #symbar, #gridbar, #ptbar, #numbar) { display: none !important; } #stage.v3 #herebar { bottom: 60px; }
+#stage.v3 :is(#nav, #mm, #coord, #gridbar, #numbar, #selbar > :not(#selDel)) { display: none !important; } #stage.v3 :is(#selbar, #ptbar) { bottom: 62px; } #stage.v3 #symbar { bottom: 110px; } #stage.v3 #herebar { bottom: 60px; }
 #hud3 { position: absolute; left: var(--sl, 0px); right: 0; margin: 0 auto; bottom: 10px; width: max-content; max-width: calc(100% - var(--sl, 0px) - 14px); box-sizing: border-box; display: none; flex-wrap: wrap; justify-content: center; align-items: center; gap: 5px; padding: 5px; border-radius: 10px; background: rgba(20,20,22,.94); color: #ddd; font: 600 12px "IBM Plex Sans", system-ui, sans-serif; z-index: 2; } #stage.v3 #hud3 { display: flex; }
 #hud3 button { height: 32px; padding: 0 12px; border: 0; border-radius: 6px; background: #2a2a2d; color: #ddd; font: inherit; cursor: pointer; white-space: nowrap; } #hud3 button:hover { background: #3a3a3e; } #hud3 button.pri { background: #3b82f6; color: #fff; } #hud3 button:focus-visible { outline: 2px solid #fff; } #hud3 label { display: flex; align-items: center; gap: 8px; padding: 0 8px; } #hud3 input { width: 110px; accent-color: #3b82f6; } #hud3 output { min-width: 34px; }
 #altbar { position: absolute; right: 14px; top: 176px; width: 270px; max-width: calc(100% - var(--sl, 0px) - 14px); box-sizing: border-box; display: none; flex-direction: column; gap: 7px; padding: 9px; border-radius: 10px; background: rgba(20,20,22,.96); color: #ddd; font: 500 12px/1.45 "IBM Plex Sans", system-ui, sans-serif; z-index: 3; } #altbar.open { display: flex; } #altbar .cdh { display: flex; align-items: center; } #altbar .cdh .pt { flex: 1; font-weight: 600; font-size: 13px; color: #fff; }
 #altbar textarea { width: 100%; box-sizing: border-box; padding: 6px 8px; border: 0; border-radius: 6px; background: #2a2a2d; color: #fff; font: 500 12px/1.45 "IBM Plex Sans", system-ui, sans-serif; resize: vertical; outline: none; user-select: text; -webkit-user-select: text; } #altbar textarea:focus { outline: 1px solid #3b82f6; }
 #altbar .sb { height: 30px; min-width: 30px; padding: 0 10px; border: 0; border-radius: 6px; background: #3b82f6; color: #fff; font: 600 12px "IBM Plex Sans", system-ui, sans-serif; cursor: pointer; } #altbar .sb.alt { background: #333; } #altbar .sb.warn { background: #ef4444; } #altbar .alrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; } #altbar .alrow .sb { flex: 1 0 auto; } #altbar .pe { color: #9a9aa0; } #altbar .almsg { color: #fff; }
 @media (max-width: 760px) { #altbar { right: 6px; top: auto; bottom: 60px; } #hud3 input { width: 80px; } #hud3 button { padding: 0 9px; } } @media (pointer: coarse) { #hud3 button, #altbar .sb { height: 38px; } #altbar textarea { font-size: 16px; } }
-html.web #stage.v3, html.web #stage.v3.units { --sl: calc(var(--tw) + 22px); } #stage.v3 #units { display: none !important; } #stage.v3 #b-sym.on { background: none !important; color: #ddd !important; }
+html.web #stage.v3 #selbar { bottom: 62px; }
 
 /* ---------- Attivita' e copia della stanza ---------- */
 #side.tab-lg #lgList { display: flex; } html.web #side { width: 470px; } #sideTabs button { padding: 0 4px; min-width: 0; }
@@ -160,3 +160,5 @@ html.web #stage.v3, html.web #stage.v3.units { --sl: calc(var(--tw) + 22px); } #
 @media (max-width: 760px) { html.web #side { width: auto; } #sideTabs { grid-template-columns: 1fr 1fr 1fr 1fr; } #sideTabs #sideX { grid-column: 4; grid-row: 2; width: 100%; } #opList input:not([type=checkbox]), #opList select, #opList textarea { font-size: 16px; } }
 #side .opnew .sb { flex: none; padding: 0 14px; } #side .opge .opnew .sb { flex: 1; }
 @media (max-width: 760px) { #sideTabs button { font-size: 12px !important; padding: 0 2px !important; } #side .opst .sb { height: auto; min-height: 32px; padding: 3px 4px; font-size: 12px; line-height: 1.2; } }
+#hud3 button.on { background: #17294a; color: #fff; box-shadow: inset 0 0 0 1px #3b82f6; } #hud3 [hidden] { display: none; }
+@media (max-width: 760px) { #stage.v3 #ptbar { bottom: 116px; } html.web #stage.v3 #selbar { bottom: 116px; } #stage.v3 #symbar { bottom: 164px; } #stage.v3 #card { top: 92px; bottom: auto; } }
