@@ -300,7 +300,7 @@
   const cr = el('div', 'sqcred', 'Based on RO-TAK by rice-evans, MIT license.'); $('menu').appendChild(cr);
 
   tiles();
-  let open = innerWidth > 900 && !IS_ELECTRON;
+  let open = innerWidth > 900 && !IS_ELECTRON && window.parent === window; // dentro la radio parte chiuso: piu' spazio alla mappa
   try { const s = localStorage.getItem('squad-units'); if (s) open = s === '1' && innerWidth > 760; } catch (e) {}
   toggle(open, true); setTool('pan'); if (open) $('b-sym').classList.add('on');
 
