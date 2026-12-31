@@ -31,9 +31,13 @@
   </form>
   <main>
     <div id="viste" role="group"><button type="button" data-v="img" data-t="vImg"></button><button type="button" data-v="txt" data-t="vTxt"></button></div>
-    <div id="pImg"><div id="aspetto"><div id="temi" role="group"></div><div class="due"><label><span data-t="carattere"></span><select id="car"></select></label><label id="lTe" hidden><span data-t="testata"></span><input type="text" id="te" maxlength="40" autocomplete="off"></label></div><p id="notaTema"></p></div><canvas id="c" role="img"></canvas><div class="fila"><button type="button" class="pieno" id="scarica" data-t="scarica"></button><button type="button" id="copiaI" data-t="copiaI"></button></div></div>
+    <div id="pImg"><div id="aspetto"><div id="temi" role="group"></div><div class="due"><label><span data-t="carattere"></span><select id="car"></select></label><label id="lTe" hidden><span data-t="testata"></span><input type="text" id="te" maxlength="40" autocomplete="off"></label></div><p id="notaTema"></p></div><canvas id="c" role="img"></canvas><div class="fila"><button type="button" class="pieno" id="scarica" data-t="scarica"></button><button type="button" id="copiaI" data-t="copiaI"></button><button type="button" id="presenta" data-t="presenta"></button></div></div>
     <div id="pTxt" hidden><p id="conto"></p><div id="parti"></div></div>
   </main>
+</div>
+<div id="palco" role="dialog" aria-modal="true" tabindex="-1" hidden>
+  <div id="scena"></div>
+  <div id="guidaP"><button type="button" id="pPrec"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><span id="pNum" aria-live="polite"></span><button type="button" id="pSucc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><button type="button" id="pMeno"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button type="button" id="pPiu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="pEsci" data-t="esci"></button></div>
 </div>
 <div id="avviso" role="status" aria-live="polite"></div>
 <script src="js/briefing-temi.js"></script>
