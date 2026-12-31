@@ -52,7 +52,7 @@ We rebuilt it from measurements taken in the game: mountains, roads, bridges, th
 
 Write the reason for the mission and its tasks, and add pictures. Then choose the look: card, newspaper, poster, webjournal, online news or TV broadcast, with the lettering and emblem you want.
 
-You get a PNG, or a compact text for Discord whose time adapts to each reader's time zone. Everything stays in the browser. The news-style themes always state that it is an in-game event.
+You get a PNG, or a compact text for Discord whose time adapts to each reader's time zone. **Present** shows it full screen, picture by picture, for example while streaming on Discord. Everything stays in the browser. The news-style themes always state that it is an in-game event.
 
 ## Create your map
 
@@ -77,7 +77,6 @@ Everything runs in the browser: the photo is never sent to anyone.
 - [ ] Create your map, stage 2: joining several photos, removing haze, game coordinates
 - [ ] An accurate Sawang grid
 - [ ] Sawang in 3D, like Ronograd
-- [ ] Linking the briefing room to operations, with a debrief after the mission
 
 ## Two tools, one operations room
 

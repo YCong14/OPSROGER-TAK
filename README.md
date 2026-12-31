@@ -52,7 +52,7 @@ L’abbiamo ricostruita con misure prese nel gioco: montagne, strade, ponti, la 
 
 Scrivi il motivo della missione, i compiti e aggiungi le immagini. Poi scegli l’aspetto: scheda, giornale, poster, webjournal, news online o telecronaca, con lo stile delle scritte e lo stemma che vuoi.
 
-Esce un PNG, oppure un testo compatto per Discord con l’ora che si adatta al fuso di chi legge. Resta tutto nel browser. I temi in stile notizia dichiarano sempre che è un evento di gioco.
+Esce un PNG, oppure un testo compatto per Discord con l’ora che si adatta al fuso di chi legge. Con **Presenta** lo mostri a tutto schermo, immagine per immagine, per esempio in diretta su Discord. Resta tutto nel browser. I temi in stile notizia dichiarano sempre che è un evento di gioco.
 
 ## Crea la tua mappa
 
@@ -77,7 +77,6 @@ Funziona tutto nel browser: la foto non viene inviata a nessuno.
 - [ ] Crea la tua mappa, tappa 2: unire più foto, togliere la nebbia, coordinate del gioco
 - [ ] Griglia di Sawang precisa
 - [ ] Sawang in 3D, come Ronograd
-- [ ] Collegare la sala briefing alle operazioni, con il resoconto a fine missione
 
 ## Due strumenti, una sala operativa
 
