@@ -143,6 +143,7 @@ window.SIG = (function () {
     if (boss() && q.st === 'req') r.append(bt('Authorise', () => ac('cas_ok'), 'si'), bt('Deny', () => { nega = q.id; firma = ''; dipingi(true); }, 'no'));
     if (pil() && q.st === 'auth') r.append(bt('Copy, on my way', () => ac('cas_ack'), 'si')); if (pil() && q.mypil && q.st === 'ack') r.append(q.moved ? bt('New position received', () => ac('cas_pos'), 'si') : bt('Attack done', () => ac('cas_done'), 'si')); if (pil() && (q.st === 'auth' || (q.mypil && q.st === 'ack'))) r.append(bt('Unable', () => { nega = q.id; firma = ''; dipingi(true); }));
     if (noi && q.st === 'done') { r.append(elx('div', 'pe', 'How did it go?')); [['Destroyed!', 'destroyed'], ['Damaged', 'damaged'], ['Missed', 'missed']].forEach(([t, k]) => r.append(bt(t, () => { ac('cas_res', { res: k }); chiudi(); }, k === 'destroyed' ? 'si' : ''))); }
+    if (noi && q.st !== 'done' && trova(q.sig) && qui(q)) r.append(bt('Move target', () => { sposta = q.sig; box.classList.remove('open'); toast('Click the new position. Esc cancels.'); cur3(); }));
     if (noi && q.st !== 'done' && !(boss() && q.st === 'req')) r.append(bt('ABORT', () => { ac('cas_abort'); chiudi(); }, 'no')); return [d, r];
   }
   const puo = s => boss() || (jt() && (s.st === 'ok' || s.mine));
