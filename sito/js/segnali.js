@@ -53,10 +53,16 @@ window.SIG = (function () {
   const AREA = [0, .02, .035, .055], VENTI = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'], vento = d => d < 0 ? tr('Pilot decides') : (I18N.lang === 'it' ? { SW: 'SO', W: 'O', NW: 'NO' }[VENTI[d / 45]] : '') || VENTI[d / 45];
   const TIPO = { any: 'Any weapon', bomb: 'Bombs', rocket: 'Rockets', gun: 'Gun run' }, SCELTE = [['Small', 1], ['Mid', 2], ['Large', 3]];
   const casQui = () => S.on && img ? S.cas.filter(qui) : [], casDi = id => S.cas.find(q => q.sig === id) || null;
+  const VIA = 10000, passata = q => q.old && now() - q.old.at < VIA ? q.old : null; // per 10 secondi si vede anche da dove si e' spostato
   function aree(o, pr, k) { // pr: dalla mappa allo schermo   k: pixel per punto
     o.save(); o.lineJoin = 'round'; o.textAlign = 'center'; o.textBaseline = 'middle';
     casQui().forEach(q => {
       const viva = q.st === 'auth' || q.st === 'ack', X = q.x * img.width, Y = q.y * img.height, R = AREA[q.size] * img.width, P = []; if (q.st === 'done') return;
+      const v0 = passata(q); if (v0) {
+        const X0 = v0.x * img.width, Y0 = v0.y * img.height, L = []; for (let i = 0; i < 72; i++) { const a = i / 72 * TAU, z = pr(X0 + Math.cos(a) * R, Y0 + Math.sin(a) * R); if (z) L.push(z); }
+        if (L.length === 72) { o.beginPath(); L.forEach((z, i) => i ? o.lineTo(z[0], z[1]) : o.moveTo(z[0], z[1])); o.closePath(); o.setLineDash([5 * k, 7 * k]); o.lineWidth = 2.2 * k; o.strokeStyle = 'rgba(210,210,210,.75)'; o.stroke(); o.setLineDash([]); }
+        const A = pr(X0, Y0), B = pr(X, Y), d = A && B ? Math.hypot(B[0] - A[0], B[1] - A[1]) : 0; if (d > 24 * k) { const n = Math.atan2(B[1] - A[1], B[0] - A[0]), E = [B[0] - Math.cos(n) * 20 * k, B[1] - Math.sin(n) * 20 * k], h = 12 * k, fr = () => { o.beginPath(); o.moveTo(A[0], A[1]); o.lineTo(E[0], E[1]); o.moveTo(E[0] - Math.cos(n - .5) * h, E[1] - Math.sin(n - .5) * h); o.lineTo(E[0], E[1]); o.lineTo(E[0] - Math.cos(n + .5) * h, E[1] - Math.sin(n + .5) * h); }; fr(); o.lineWidth = 6 * k; o.strokeStyle = 'rgba(0,0,0,.6)'; o.stroke(); fr(); o.lineWidth = 3 * k; o.strokeStyle = '#facc15'; o.stroke(); }
+      }
       for (let i = 0; i < 72; i++) { const a = i / 72 * TAU, z = pr(X + Math.cos(a) * R, Y + Math.sin(a) * R); if (!z) return; P.push(z); }
       const col = viva ? '#ff2d2d' : '#d4af5a', giro = () => { o.beginPath(); P.forEach((z, i) => i ? o.lineTo(z[0], z[1]) : o.moveTo(z[0], z[1])); o.closePath(); };
       giro(); o.setLineDash([9 * k, 6 * k]); o.lineWidth = 4.5 * k; o.strokeStyle = 'rgba(0,0,0,.55)'; o.stroke(); o.lineWidth = (viva ? 2.6 : 1.8) * k; o.strokeStyle = col; o.stroke(); o.setLineDash([]);
@@ -130,12 +136,12 @@ window.SIG = (function () {
   const NEGA = ['Friendlies too close', 'Not needed now', 'No aircraft'], NONPOSSO = ['No ammunition', 'Low fuel', 'Too much anti-air', 'Busy'];
   function schedaCas(q) {
     const d = elx('div', 'sgd'), ac = (a, x) => casa(Object.assign({ act: a, id: q.id }, x)), r = elx('div', 'sgb'), noi = boss() || jt();
-    d.append(elx('div', 'sgw', STATO[q.st])); if (q.near) d.append(elx('div', 'sgr1', 'WARNING: friendlies nearby'));
+    d.append(elx('div', 'sgw', STATO[q.st])); if (q.moved) d.append(elx('div', 'sgr1', q.mypil ? 'TARGET MOVED: new coordinates' : 'Target moved: the pilot has not confirmed yet')); if (q.near) d.append(elx('div', 'sgr1', 'WARNING: friendlies nearby'));
     d.append(riga('Requested by', q.by)); if (q.ok) d.append(riga('Authorised by', q.ok)); if (q.pilot) d.append(riga('Pilot', q.pilot)); d.append(riga('Weapon', tr(TIPO[q.kind] || TIPO.any)), riga('Attack from', vento(q.dir)), riga('Area', tr(SCELTE[q.size - 1][0]))); const k = coord(q); if (k && qui(q)) d.append(riga('Coordinates', k)); d.append(riga('When', fa(q.at))); if (q.note) d.append(raw(elx('div', 'sgt', q.note)));
     const lista = (chi, l, a) => { r.append(elx('div', 'pe', 'Why?')); l.forEach(t => r.append(bt(t, () => { nega = ''; ac(a, { why: t }); chiudi(); }))); r.append(bt('Back', () => { nega = ''; firma = ''; dipingi(true); }, 'alt')); };
     if (nega === q.id) { pil() ? lista(0, NONPOSSO, 'cas_cant') : lista(0, NEGA, 'cas_no'); return [d, r]; }
     if (boss() && q.st === 'req') r.append(bt('Authorise', () => ac('cas_ok'), 'si'), bt('Deny', () => { nega = q.id; firma = ''; dipingi(true); }, 'no'));
-    if (pil() && q.st === 'auth') r.append(bt('Copy, on my way', () => ac('cas_ack'), 'si')); if (pil() && q.mypil && q.st === 'ack') r.append(bt('Attack done', () => ac('cas_done'), 'si')); if (pil() && (q.st === 'auth' || (q.mypil && q.st === 'ack'))) r.append(bt('Unable', () => { nega = q.id; firma = ''; dipingi(true); }));
+    if (pil() && q.st === 'auth') r.append(bt('Copy, on my way', () => ac('cas_ack'), 'si')); if (pil() && q.mypil && q.st === 'ack') r.append(q.moved ? bt('New position received', () => ac('cas_pos'), 'si') : bt('Attack done', () => ac('cas_done'), 'si')); if (pil() && (q.st === 'auth' || (q.mypil && q.st === 'ack'))) r.append(bt('Unable', () => { nega = q.id; firma = ''; dipingi(true); }));
     if (noi && q.st === 'done') { r.append(elx('div', 'pe', 'How did it go?')); [['Destroyed!', 'destroyed'], ['Damaged', 'damaged'], ['Missed', 'missed']].forEach(([t, k]) => r.append(bt(t, () => { ac('cas_res', { res: k }); chiudi(); }, k === 'destroyed' ? 'si' : ''))); }
     if (noi && q.st !== 'done' && !(boss() && q.st === 'req')) r.append(bt('ABORT', () => { ac('cas_abort'); chiudi(); }, 'no')); return [d, r];
   }
@@ -175,10 +181,10 @@ window.SIG = (function () {
     if (Date.now() - premuto < 2000) return;
     const w = S.on && can() ? S.list.filter(s => s.st === 'wait' && (boss() || s.mine)) : [], altre = {}; if (S.on && img) S.list.forEach(s => { if (!qui(s)) altre[s.map.n || '?'] = (altre[s.map.n || '?'] || 0) + 1; }); else if (S.on) S.list.forEach(s => { altre[s.map.n || '?'] = (altre[s.map.n || '?'] || 0) + 1; });
     const cs = S.on ? S.cas.filter(q => q.by !== undefined && (can() || pil())) : [];
-    const g = JSON.stringify([cs.map(q => [q.id, q.st, q.n, q.pilot, q.sidc, qui(q)]), w.map(s => [s.id, s.sidc, s.n, s.by, qui(s)]), altre, S.role, Math.floor(now() / 30000), I18N.lang, !!img]); if (g === codaF) return; codaF = g;
+    const g = JSON.stringify([cs.map(q => [q.id, q.st, q.moved, q.n, q.pilot, q.sidc, qui(q)]), w.map(s => [s.id, s.sidc, s.n, s.by, qui(s)]), altre, S.role, Math.floor(now() / 30000), I18N.lang, !!img]); if (g === codaF) return; codaF = g;
     coda.textContent = ''; const nA = Object.keys(altre); coda.classList.toggle('open', !!w.length || !!nA.length || !!cs.length); if (!w.length && !nA.length && !cs.length) return;
     if (cs.length) { const h = elx('div', 'sgc cas'); h.append(elx('span', '', 'Air support'), raw(elx('b', '', cs.length))); coda.append(h); }
-    cs.forEach(q => { const k = elx('button', 'sgk'); k.type = 'button'; const t = raw(elx('span')); t.append(elx('b', '', 'CAS ' + q.n + ' · ' + nome({ sidc: q.sidc, std: '2525' })[0] + (q.q > 1 ? ' ×' + q.q : '')), elx('i', '', tr(STATO[q.st]) + (q.pilot ? ' · ' + q.pilot : ''))); k.append(thumb(34, 30, (x, a, z) => drawThumb(x, { sidc: q.sidc, std: '2525', o: {} }, a, z)), t); k.title = 'Show on the map'; k.onclick = () => apriCas(q); coda.append(k); });
+    cs.forEach(q => { const k = elx('button', 'sgk'); k.type = 'button'; const t = raw(elx('span')); t.append(elx('b', '', 'CAS ' + q.n + ' · ' + nome({ sidc: q.sidc, std: '2525' })[0] + (q.q > 1 ? ' ×' + q.q : '')), elx('i', '', tr(q.moved ? 'Target moved' : STATO[q.st]) + (q.pilot ? ' · ' + q.pilot : ''))); k.append(thumb(34, 30, (x, a, z) => drawThumb(x, { sidc: q.sidc, std: '2525', o: {} }, a, z)), t); k.title = 'Show on the map'; k.onclick = () => apriCas(q); coda.append(k); });
     if (w.length) { const h = elx('div', 'sgc'); h.append(elx('span', '', boss() ? 'To verify' : 'Waiting for Command'), raw(elx('b', '', w.length))); coda.append(h); }
     w.sort((a, b) => a.at - b.at).slice(0, 6).forEach(s => {
       const r = elx('div', 'sgi'), k = elx('button', 'sgk'); k.type = 'button'; const [n, a] = nome(s), t = raw(elx('span')); t.append(elx('b', '', n + (s.n > 1 ? ' ×' + s.n : '') + (s.sure ? '' : ' ?')), elx('i', '', s.by + ' · ' + fa(s.at)));
@@ -229,7 +235,8 @@ window.SIG = (function () {
     const m = e.data; if (window.parent === window || e.source !== window.parent || !m || m.opsr !== 'segnali') return;
     const prima = S.on, c0 = can(), was = new Map(S.list.map(s => [s.id, s.st]));
     S.on = !!m.on; S.role = String(m.role || ''); S.skew = Number(m.skew) || 0;
-    S.opts = m.opts || {}; S.cas = (Array.isArray(m.cas) ? m.cas : []).filter(q => q && typeof q.id === 'string' && q.map && q.x >= 0 && q.x <= 1 && q.y >= 0 && q.y <= 1 && AREA[q.size]).slice(0, 20);
+    const cp = new Map(S.cas.map(q => [q.id, q.x + ',' + q.y])); S.opts = m.opts || {}; S.cas = (Array.isArray(m.cas) ? m.cas : []).filter(q => q && typeof q.id === 'string' && q.map && q.x >= 0 && q.x <= 1 && q.y >= 0 && q.y <= 1 && AREA[q.size]).slice(0, 20);
+    S.cas.forEach(q => { if (cp.has(q.id) && cp.get(q.id) !== q.x + ',' + q.y) { setTimeout(() => { draw(); if (T3.on) ask3(); }, VIA + 200); if (q.mypil && qui(q)) setTimeout(() => apriCas(q), 50); } }); // il pilota si ritrova subito sul punto nuovo
     S.list = (Array.isArray(m.list) ? m.list : []).filter(s => s && typeof s.id === 'string' && /^\d{20}$/.test(s.sidc) && s.x >= 0 && s.x <= 1 && s.y >= 0 && s.y <= 1 && s.map).slice(0, 400).map(s => Object.assign({}, s, { std: s.std === 'APP6' ? 'APP6' : '2525', n: Math.min(99, Math.max(1, s.n | 0)), sure: s.sure !== false, note: String(s.note || '').slice(0, 80), by: String(s.by || '').slice(0, 20), ok: String(s.ok || '').slice(0, 20) }));
     if (prima && !m.first) S.list.forEach(s => { if (was.get(s.id) !== s.st) nuovi.set(s.id, performance.now()); }); if (nuovi.size && !anim) anim = requestAnimationFrame(batti);
     $('stage').classList.toggle('sigon', S.on); $('stage').classList.toggle('nosym', S.on && !can()); if (S.on && !can()) { bozza = null; sposta = ''; if (c0 || !prima) { $('units').classList.remove('open'); $('stage').classList.remove('units'); } if (tool === 'sym') setTool('pan'); }
