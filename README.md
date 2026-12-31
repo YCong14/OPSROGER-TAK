@@ -35,11 +35,24 @@ Basato su [RO-TAK](https://github.com/rice-evans/RO-TAK) di rice-evans. Progetto
 | **Mappe** | Ronograd e Sawang, più le proprie |
 | **Crea la tua mappa** | Da una foto dall’alto a una mappa disegnata: insegni i colori, il programma disegna, tu correggi |
 | **Guida per la squadra** | [Come si entra, cosa fa ogni ruolo e quali tasti usare](https://opsroger-tak.vercel.app/guida.html) |
-| **Vista 3D** | Il rilievo del terreno, da girare liberamente |
+| **Vista 3D** | Rilievo, edifici, ponti e gallerie. I simboli si mettono e si spostano anche qui |
+| **Sala briefing** | Prepari la missione e la scarichi in PNG o la copi su Discord |
 
 | Pagina iniziale | Ronograd in 3D |
 |:---:|:---:|
 | ![Pagina iniziale](immagini/ingresso.jpg) | ![Ronograd 3D](immagini/ronograd-3d.jpg) |
+
+## Ronograd in 3D
+
+L’abbiamo ricostruita con misure prese nel gioco: montagne, strade, ponti, la miniera a gradoni, gli hangar e 266 blocchi tra edifici, serbatoi e bocche delle gallerie. In 3D si mettono i simboli militari trascinandoli sul terreno, e chi è nella stanza li vede subito.
+
+## Sala briefing
+
+![Lo stesso briefing nei temi Giornale, News online e Telecronaca](immagini/briefing.webp)
+
+Scrivi il motivo della missione, i compiti e aggiungi le immagini. Poi scegli l’aspetto: scheda, giornale, poster, webjournal, news online o telecronaca, con lo stile delle scritte e lo stemma che vuoi.
+
+Esce un PNG, oppure un testo compatto per Discord con l’ora che si adatta al fuso di chi legge. Resta tutto nel browser. I temi in stile notizia dichiarano sempre che è un evento di gioco.
 
 ## Crea la tua mappa
 
@@ -56,12 +69,15 @@ Funziona tutto nel browser: la foto non viene inviata a nessuno.
 - [x] **La radio:** [OPSROGER Radio](https://github.com/YCong14/OPSROGER-RADIO), con la mappa al centro
 - [x] **I ruoli in radio:** chi sente chi, come in una vera rete radio ([tutti i ruoli](https://github.com/YCong14/OPSROGER-RADIO#ruoli-chi-sente-chi))
 - [x] **Crea la tua mappa, tappa 1:** da una foto a una mappa disegnata
+- [x] **Ronograd in 3D:** altezze misurate nel gioco, edifici, ponti, gallerie e simboli in 3D
+- [x] **La sala briefing:** missioni da condividere in PNG o su Discord, in sei temi
 
 **In programma**
 
 - [ ] Crea la tua mappa, tappa 2: unire più foto, togliere la nebbia, coordinate del gioco
 - [ ] Griglia di Sawang precisa
-- [ ] Mappe 3D più dettagliate
+- [ ] Sawang in 3D, come Ronograd
+- [ ] Collegare la sala briefing alle operazioni, con il resoconto a fine missione
 
 ## Due strumenti, una sala operativa
 
@@ -86,7 +102,7 @@ Funzionano anche da soli. Insieme, la radio mostra la mappa al centro e si parla
 <summary><b>Cosa è cambiato rispetto a RO-TAK</b></summary>
 <br>
 
-Aggiunti: italiano, squadre, piani, operazioni, registro delle attività, vista 3D, creazione di mappe da una foto, barra degli strumenti laterale, modifiche che non si perdono senza rete e accesso con codice squadra. Tolta l'importazione da Miro. Il codice è diviso in file per area.
+Aggiunti: italiano, squadre, piani, operazioni, registro delle attività, vista 3D con edifici e simboli, sala briefing, creazione di mappe da una foto, barra degli strumenti laterale, modifiche che non si perdono senza rete e accesso con codice squadra. Tolta l'importazione da Miro. Il codice è diviso in file per area.
 
 </details>
 
@@ -112,7 +128,8 @@ Serve un account gratuito su [Supabase](https://supabase.com) e uno spazio per s
 <br>
 
 - Provato con pochi utenti reali. Il piano gratuito di Supabase limita i messaggi al secondo.
-- Le quote di Ronograd sono quasi tutte stime: una sola è misurata.
+- Ronograd in 3D: le altezze sono misurate nei punti principali, tra l’uno e l’altro sono stimate. L’interno delle gallerie non è disegnato.
+- I briefing si salvano solo nel browser in cui li scrivi: scarica il PNG di quelli importanti.
 - La posizione della griglia di Sawang è approssimativa, circa 50 metri.
 - Crea la tua mappa sbaglia più spesso con la neve, la nebbia e le foto piccole: lì serve correggere a mano.
 - Il codice squadra protegge le stanze, ma non va usato per dati riservati.

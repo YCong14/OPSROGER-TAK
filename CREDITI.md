@@ -12,6 +12,7 @@ La licenza MIT in `LICENSE` vale per il **codice**. Non vale per nomi, mappe e s
 | [milsymbol](https://github.com/spatialillusions/milsymbol), i simboli militari | Måns Beckman | MIT |
 | [supabase-js](https://github.com/supabase/supabase-js), le stanze condivise | Supabase | MIT |
 | [IBM Plex Sans](https://github.com/IBM/plex), il carattere, caricato da Google Fonts | IBM | SIL OFL 1.1 |
+| Tinos, Playfair Display, Source Serif 4, Courier Prime, Oswald, Saira Stencil One, Chakra Petch e UnifrakturMaguntia, i caratteri della sala briefing, da [Google Fonts](https://fonts.google.com) | I rispettivi autori | SIL OFL 1.1 |
 
 ## Contenuti del gioco, esclusi dalla licenza MIT
 

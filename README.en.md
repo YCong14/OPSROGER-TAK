@@ -35,11 +35,24 @@ Based on [RO-TAK](https://github.com/rice-evans/RO-TAK) by rice-evans. Unofficia
 | **Maps** | Ronograd and Sawang, plus your own |
 | **Create your map** | From an aerial photo to a drawn map: teach it the colours, it draws, you fix the rest |
 | **Squad guide** | [How to sign in, what each role does and which keys to use](https://opsroger-tak.vercel.app/guida.html?l=en) |
-| **3D view** | The terrain, free to rotate |
+| **3D view** | Terrain, buildings, bridges and tunnels. Symbols can be placed and moved here too |
+| **Briefing room** | Prepare the mission, then download it as a PNG or copy it to Discord |
 
 | Home page | Ronograd in 3D |
 |:---:|:---:|
 | ![Home page](immagini/ingresso-en.jpg) | ![Ronograd 3D](immagini/ronograd-3d.jpg) |
+
+## Ronograd in 3D
+
+We rebuilt it from measurements taken in the game: mountains, roads, bridges, the terraced mine, the hangars and 266 blocks for buildings, tanks and tunnel mouths. Military symbols can be dragged straight onto the terrain in 3D, and everyone in the room sees them at once.
+
+## Briefing room
+
+![The same briefing in the Newspaper, Online news and TV broadcast themes](immagini/briefing-en.webp)
+
+Write the reason for the mission and its tasks, and add pictures. Then choose the look: card, newspaper, poster, webjournal, online news or TV broadcast, with the lettering and emblem you want.
+
+You get a PNG, or a compact text for Discord whose time adapts to each reader's time zone. Everything stays in the browser. The news-style themes always state that it is an in-game event.
 
 ## Create your map
 
@@ -56,12 +69,15 @@ Everything runs in the browser: the photo is never sent to anyone.
 - [x] **The radio:** [OPSROGER Radio](https://github.com/YCong14/OPSROGER-RADIO), with the map in the centre
 - [x] **Radio roles:** who hears whom, as in a real radio net ([all the roles](https://github.com/YCong14/OPSROGER-RADIO/blob/main/README.en.md#roles-who-hears-whom))
 - [x] **Create your map, stage 1:** from a photo to a drawn map
+- [x] **Ronograd in 3D:** heights measured in the game, buildings, bridges, tunnels and symbols in 3D
+- [x] **The briefing room:** missions to share as a PNG or on Discord, in six themes
 
 **Planned**
 
 - [ ] Create your map, stage 2: joining several photos, removing haze, game coordinates
 - [ ] An accurate Sawang grid
-- [ ] More detailed 3D maps
+- [ ] Sawang in 3D, like Ronograd
+- [ ] Linking the briefing room to operations, with a debrief after the mission
 
 ## Two tools, one operations room
 
@@ -86,7 +102,7 @@ Each works on its own. Together, the radio shows the map in the middle and you t
 <summary><b>What changed from RO-TAK</b></summary>
 <br>
 
-Added: Italian, squads, plans, operations, activity log, 3D view, making maps from a photo, side toolbar, edits that survive a lost connection, and access with a team code. Removed: Miro import. The code is split into one file per area.
+Added: Italian, squads, plans, operations, activity log, 3D view with buildings and symbols, briefing room, making maps from a photo, side toolbar, edits that survive a lost connection, and access with a team code. Removed: Miro import. The code is split into one file per area.
 
 </details>
 
@@ -119,7 +135,8 @@ You need a free [Supabase](https://supabase.com) account and static hosting, for
 <br>
 
 - Tested with only a few real users. The free Supabase plan limits messages per second.
-- Almost all Ronograd heights are estimates: only one was measured.
+- Ronograd in 3D: heights are measured at the main points and estimated in between. The inside of the tunnels is not drawn.
+- Briefings are saved only in the browser you write them in: download the PNG of the important ones.
 - The Sawang grid position is approximate, about 50 metres.
 - Create your map makes more mistakes with snow, haze and small photos: expect to fix those by hand.
 - The team code protects the rooms, but do not use it for confidential data.
