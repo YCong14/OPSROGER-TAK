@@ -153,6 +153,7 @@ function paint3() {
   const put = (it, x, y, kind) => { const a = x / S, b = y / S, h = topAt(x, y) * C.k, w = m[3] * a + m[7] * h + m[11] * b + m[15]; if (w <= .01) return; const sx = ((m[0] * a + m[4] * h + m[8] * b + m[12]) / w + 1) / 2 * r.width, sy = (1 - (m[1] * a + m[5] * h + m[9] * b + m[13]) / w) / 2 * r.height; if (sx < -60 || sy < -20 || sx > r.width + 60 || sy > r.height + 90) return;
     let hid = false; for (let i = 1; i < 48 && !hid; i++) { const t = i / 48, u = a + (C.e[0] - a) * t, z = b + (C.e[2] - b) * t; if (u < 0 || z < 0 || u > img.width / S || z > img.height / S) break; if (heightAt(u * S, z * S) * C.k > h + (C.e[1] - h) * t + .004) hid = true; } list.push({ it, kind, sx, sy, w, hid }); };
   items.forEach(it => { if ((it.type === 'sym' || it.type === 'wp') && !hiddenIt(it)) put(it, it.x, it.y, it.type); });
+  SIG.list().forEach(s => { const it = SIG.itOf(s); put(it, it.x, it.y, 'sym'); });
   if (room && !hidL.has('here')) { peers.forEach(p => { if (!p.me && p.here) put(p, p.here.x, p.here.y, 'here'); }); if (here) put({ name: I18N.t('You'), mid: myMid }, here.x, here.y, 'here'); }
   list.sort((a, b) => b.w - a.w); T3.spots = [];
   const label = (t, x, y) => { o.font = '600 12px "IBM Plex Sans", system-ui, sans-serif'; o.textBaseline = 'middle'; o.textAlign = 'left'; o.lineWidth = 3.5; o.lineJoin = 'round'; o.strokeStyle = '#000'; o.strokeText(t, x, y); o.fillStyle = '#fff'; o.fillText(t, x, y); };
@@ -162,7 +163,7 @@ function paint3() {
     o.beginPath(); o.moveTo(q.sx, q.sy); o.lineTo(q.sx, q.sy - up); o.lineWidth = 3.5; o.strokeStyle = '#000'; o.stroke(); o.lineWidth = 1.5; o.strokeStyle = '#fff'; o.stroke(); o.beginPath(); o.arc(q.sx, q.sy, 2.5, 0, TAU); o.fillStyle = '#fff'; o.fill();
     const y = q.sy - up;
     if (it === sel) { o.beginPath(); o.arc(q.sx, y, 21 * z, 0, TAU); o.fillStyle = 'rgba(59,130,246,.28)'; o.fill(); o.lineWidth = 2; o.strokeStyle = '#3b82f6'; o.stroke(); }
-    if (q.kind === 'sym') { const s = symImg(it, 100, 3); if (s) { const k = 30 * z / 100; o.drawImage(s.cv, q.sx - s.ax * k, y - s.ay * k, s.w * k, s.h * k); } }
+    if (q.kind === 'sym') { const s = symImg(it, 100, 3); if (s) { const k = 30 * z / 100; if (it.sig && SIG.vecchio(it.sig)) o.globalAlpha *= .5; o.drawImage(s.cv, q.sx - s.ax * k, y - s.ay * k, s.w * k, s.h * k); if (it.sig) { o.save(); o.translate(q.sx, y); SIG.segno(o, it.sig, 15 * z); o.restore(); } } }
     else { const R = (q.kind === 'wp' ? 11 : 8) * z; o.beginPath(); o.arc(q.sx, y, R, 0, TAU); o.fillStyle = col; o.fill(); o.lineWidth = 2; o.strokeStyle = q.kind === 'wp' ? '#000' : '#fff'; o.stroke(); if (q.kind === 'wp') { const sv = ctx; ctx = o; o.save(); o.translate(q.sx, y); try { wpGlyph(it, 0, R); } finally { o.restore(); ctx = sv; } } label(q.kind === 'wp' ? it.n : it.name, q.sx + R + 5, y); }
     if (q.kind !== 'here') T3.spots.push({ it, x: q.sx, y, r: Math.max(TOUCH ? 22 : 14, 18 * z), fy: q.sy });
   }); o.globalAlpha = 1;
@@ -187,7 +188,7 @@ const pan3 = (dx, dy) => { const q = T3.cam, k = q.d * .85 / ov3.clientHeight, s
 ov3.addEventListener('contextmenu', e => e.preventDefault());
 ov3.addEventListener('pointerdown', e => { $('menu').classList.remove('open'); $('planMenu').classList.remove('open'); ov3.setPointerCapture(e.pointerId); p3.set(e.pointerId, [e.clientX, e.clientY]); tap3 = p3.size === 1 && e.button === 0 ? [e.clientX, e.clientY] : null; g3 = null;
   // un simbolo afferrato si sposta, il resto gira la visuale
-  if (drag) endDrag(); mv3 = null; const s = tap3 && tool === 'pan' && spot3(e); if (s && mayEdit(s.it) && !ro()) { const r = ov3.getBoundingClientRect(); mv3 = { it: s.it, before: clone(s.it), dx: s.x + r.left - e.clientX, dy: s.fy + r.top - e.clientY }; } });
+  if (drag) endDrag(); mv3 = null; const s = tap3 && tool === 'pan' && spot3(e); if (s && !s.it.sig && mayEdit(s.it) && !ro()) { const r = ov3.getBoundingClientRect(); mv3 = { it: s.it, before: clone(s.it), dx: s.x + r.left - e.clientX, dy: s.fy + r.top - e.clientY }; } });
 ov3.addEventListener('pointermove', e => {
   const o = p3.get(e.pointerId); if (!o) return; const n = [e.clientX, e.clientY], dx = n[0] - o[0], dy = n[1] - o[1]; p3.set(e.pointerId, n);
   if (tap3 && Math.hypot(n[0] - tap3[0], n[1] - tap3[1]) > 5) tap3 = null;
@@ -199,8 +200,8 @@ ov3.addEventListener('pointermove', e => {
 const end3 = e => {
   p3.delete(e.pointerId); g3 = null; const tocco = e.type === 'pointerup' && tap3; tap3 = null; mv3 = null;
   if (drag) { endDrag(); draw(); return; } if (!tocco) return;
-  if (tool === 'sym' || tool === 'wp') { if (lockedOut()) return; const q = pick3(e); if (!q) return toast('Click on the map'); if (tool === 'sym') placeSym(q); else placeWp(q); draw(); return; }
-  const s = spot3(e), it = s && s.it; peek = null; sel = it && mayEdit(it) ? it : null; if (it && !sel) { peekAt(it); deny(it); } draw();
+  if (tool === 'sym' || tool === 'wp') { if (!(tool === 'sym' && SIG.on) && lockedOut()) return; const q = pick3(e); if (!q) return toast('Click on the map'); if (tool === 'sym') placeSym(q); else placeWp(q); draw(); return; }
+  const s = spot3(e), it = s && !s.it.sig && s.it; peek = null; sel = it && mayEdit(it) ? it : null; if (it && !sel) { peekAt(it); deny(it); } draw();
 };
 ov3.addEventListener('pointerup', end3); ov3.addEventListener('pointercancel', end3);
 ov3.addEventListener('wheel', e => { e.preventDefault(); T3.cam.d *= Math.exp(Math.max(-80, Math.min(80, e.deltaMode ? e.deltaY * 30 : e.deltaY)) * .0016); lim3(); }, { passive: false });

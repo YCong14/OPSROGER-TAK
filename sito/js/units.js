@@ -59,20 +59,21 @@
     list.scrollTop = st; paintHint();
   }
   function arm(u) {
-    if (lockedOut()) return;
+    if (!SIG.on && lockedOut()) return; // nella radio decide il ruolo, non il blocco della stanza
     if (armed === u) { disarm(); return; }
     setTool('sym'); closeSym(); armed = u; tiles();
     if (narrow()) { hide(); toast('Now click the map to place it. Esc cancels.'); }
   }
   function disarm() { if (!armed) return; armed = null; if (tool === 'sym') setTool('pan'); tiles(); }
   function put(u, p) {
+    if (SIG.on) { armed = null; setTool('pan'); tiles(); if (narrow()) hide(); SIG.put(itemOf(u), p); return; }
     if (hidL.has('sym')) toggleLayer('sym');
     const it = Object.assign({ id: uuid(), type: 'sym' }, itemOf(u), { x: p[0], y: p[1], s: symS() });
     items.push(it); record({ t: 'add', it }); pushAdd(it); save();
     armed = null; setTool('pan'); sel = it; tiles(); if (narrow()) hide(); draw();
   }
   const _place = placeSym;
-  placeSym = p => { if (armed) put(armed, p); else _place(p); };
+  placeSym = p => { if (armed) put(armed, p); else if (SIG.on) { const it = sbItem(); closeSym(); setTool('pan'); SIG.put(it, p); } else _place(p); };
   // Qualsiasi altro strumento annulla il simbolo in attesa.
   const _setTool = setTool;
   setTool = t => { _setTool(t); if (t !== 'sym' && armed) { armed = null; tiles(); } };
@@ -84,7 +85,7 @@
       if (ev.pointerId !== e.pointerId) return;
       if (!g) {
         if (Math.hypot(ev.clientX - x0, ev.clientY - y0) < 6) return;
-        if (lockedOut()) { end(); return; }
+        if (!SIG.on && lockedOut()) { end(); return; }
         const z = T3.on ? 44 : Math.min(110, Math.max(26, symS() * v.s * 1.6));
         g = thumb(z, z * .85, (cx, w, h) => drawThumb(cx, itemOf(u), w, h)); g.id = 'uGhost'; document.body.appendChild(g);
         try { btn.setPointerCapture(e.pointerId); } catch (_) {}

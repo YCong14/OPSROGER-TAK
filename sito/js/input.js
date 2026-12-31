@@ -32,7 +32,7 @@ c.addEventListener('pointerdown', e => {
   if (ptrs.size === 2) { commitText(); endDrag(); cur = null; erasing = false; pan = null; startPinch(); draw(); return; }
   if (ptrs.size > 2 || ignore) return;
   $('drawbar').classList.remove('open');
-  if (ro() && tool !== 'pan' && tool !== 'meas' && tool !== 'ping' && tool !== 'lasso' && e.button === 0) { toast(OP.d.st === 'done' ? 'Operation closed: read only' : 'Room is locked'); return; }
+  if (ro() && !(tool === 'sym' && SIG.on) && tool !== 'pan' && tool !== 'meas' && tool !== 'ping' && tool !== 'lasso' && e.button === 0) { toast(OP.d.st === 'done' ? 'Operation closed: read only' : 'Room is locked'); return; }
   if (tool !== 'text') commitText();
   c.setPointerCapture(e.pointerId);
   if (calib && calib.stage === 'tap' && e.button === 0) {
