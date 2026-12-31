@@ -28,7 +28,7 @@ Basato su [RO-TAK](https://github.com/rice-evans/RO-TAK) di rice-evans. Progetto
 | Strumento | A cosa serve |
 |---|---|
 | **Stanze in tempo reale** | Host, editor e cinque squadre, sulla stessa mappa |
-| **Simboli militari** | Americani (MIL-STD-2525) e NATO (APP-6), da trascinare. Dentro la [radio](https://github.com/YCong14/OPSROGER-RADIO#chi-mette-i-simboli-sulla-mappa) quelli dei JTAC li verifica il Comando |
+| **Simboli militari** | Americani (MIL-STD-2525) e NATO (APP-6), da trascinare. Dentro la [radio](https://github.com/YCong14/OPSROGER-RADIO#chi-mette-i-simboli-sulla-mappa) quelli dei JTAC li verifica il Comando, e da lì si gestisce anche il supporto aereo |
 | **Operazioni** | Briefing, obiettivi da spuntare e archivio |
 | **Piani** | Fino a otto per stanza, più i punti d’interesse con descrizione |
 | **Attività** | Chi ha fatto cosa, con ripristino dei segni cancellati |
