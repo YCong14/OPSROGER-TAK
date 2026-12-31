@@ -2,7 +2,7 @@
    HOST e Comando li mettono e li vedono tutti; quelli dei JTAC aspettano la conferma. Con la mappa aperta da sola tutto questo resta spento. */
 window.SIG = (function () {
   const FRESCO = 10 * 60000, S = { on: false, role: '', list: [], skew: 0, cas: [], opts: {} }, tr = t => I18N.t(t);
-  const boss = () => S.role === 'host' || S.role === 'comando', jt = () => S.role === 'jtac', pil = () => S.role === 'pilota', can = () => boss() || jt();
+  const boss = () => S.role === 'host' || S.role === 'comando', jt = () => S.role === 'jtac', pil = () => ['pilota', 'copilota', 'mitragliere'].includes(S.role), vola = () => S.role === 'pilota' || S.role === 'copilota', can = () => boss() || jt();
   const dico = m => { if (window.parent !== window) window.parent.postMessage(Object.assign({ opsr: 'sig' }, m), '*'); };
   const casa = m => { if (window.parent !== window) window.parent.postMessage(Object.assign({ opsr: 'mis' }, m), '*'); };
   const now = () => Date.now() + S.skew;
@@ -139,9 +139,9 @@ window.SIG = (function () {
     d.append(elx('div', 'sgw', STATO[q.st])); if (q.moved) d.append(elx('div', 'sgr1', q.mypil ? 'TARGET MOVED: new coordinates' : 'Target moved: the pilot has not confirmed yet')); if (q.near) d.append(elx('div', 'sgr1', 'WARNING: friendlies nearby'));
     d.append(riga('Requested by', q.by)); if (q.ok) d.append(riga('Authorised by', q.ok)); if (q.pilot) d.append(riga('Pilot', q.pilot)); d.append(riga('Weapon', tr(TIPO[q.kind] || TIPO.any)), riga('Attack from', vento(q.dir)), riga('Area', tr(SCELTE[q.size - 1][0]))); const k = coord(q); if (k && qui(q)) d.append(riga('Coordinates', k)); d.append(riga('When', fa(q.at))); if (q.note) d.append(raw(elx('div', 'sgt', q.note)));
     const lista = (chi, l, a) => { r.append(elx('div', 'pe', 'Why?')); l.forEach(t => r.append(bt(t, () => { nega = ''; ac(a, { why: t }); chiudi(); }))); r.append(bt('Back', () => { nega = ''; firma = ''; dipingi(true); }, 'alt')); };
-    if (nega === q.id) { pil() ? lista(0, NONPOSSO, 'cas_cant') : lista(0, NEGA, 'cas_no'); return [d, r]; }
+    if (nega === q.id) { vola() ? lista(0, NONPOSSO, 'cas_cant') : lista(0, NEGA, 'cas_no'); return [d, r]; }
     if (boss() && q.st === 'req') r.append(bt('Authorise', () => ac('cas_ok'), 'si'), bt('Deny', () => { nega = q.id; firma = ''; dipingi(true); }, 'no'));
-    if (pil() && q.st === 'auth') r.append(bt('Copy, on my way', () => ac('cas_ack'), 'si')); if (pil() && q.mypil && q.st === 'ack') r.append(q.moved ? bt('New position received', () => ac('cas_pos'), 'si') : bt('Attack done', () => ac('cas_done'), 'si')); if (pil() && (q.st === 'auth' || (q.mypil && q.st === 'ack'))) r.append(bt('Unable', () => { nega = q.id; firma = ''; dipingi(true); }));
+    if (vola() && q.st === 'auth') r.append(bt('Copy, on my way', () => ac('cas_ack'), 'si')); if (vola() && q.mypil && q.st === 'ack') r.append(q.moved ? bt('New position received', () => ac('cas_pos'), 'si') : bt('Attack done', () => ac('cas_done'), 'si')); if (vola() && (q.st === 'auth' || (q.mypil && q.st === 'ack'))) r.append(bt('Unable', () => { nega = q.id; firma = ''; dipingi(true); }));
     if (noi && q.st === 'done') { r.append(elx('div', 'pe', 'How did it go?')); [['Destroyed!', 'destroyed'], ['Damaged', 'damaged'], ['Missed', 'missed']].forEach(([t, k]) => r.append(bt(t, () => { ac('cas_res', { res: k }); chiudi(); }, k === 'destroyed' ? 'si' : ''))); }
     if (noi && q.st !== 'done' && trova(q.sig) && qui(q)) r.append(bt('Move target', () => { sposta = q.sig; box.classList.remove('open'); toast('Click the new position. Esc cancels.'); cur3(); }));
     if (noi && q.st !== 'done' && !(boss() && q.st === 'req')) r.append(bt('ABORT', () => { ac('cas_abort'); chiudi(); }, 'no')); return [d, r];
