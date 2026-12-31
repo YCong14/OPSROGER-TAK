@@ -153,6 +153,7 @@ function paint3() {
   const put = (it, x, y, kind) => { const a = x / S, b = y / S, h = topAt(x, y) * C.k, w = m[3] * a + m[7] * h + m[11] * b + m[15]; if (w <= .01) return; const sx = ((m[0] * a + m[4] * h + m[8] * b + m[12]) / w + 1) / 2 * r.width, sy = (1 - (m[1] * a + m[5] * h + m[9] * b + m[13]) / w) / 2 * r.height; if (sx < -60 || sy < -20 || sx > r.width + 60 || sy > r.height + 90) return;
     let hid = false; for (let i = 1; i < 48 && !hid; i++) { const t = i / 48, u = a + (C.e[0] - a) * t, z = b + (C.e[2] - b) * t; if (u < 0 || z < 0 || u > img.width / S || z > img.height / S) break; if (heightAt(u * S, z * S) * C.k > h + (C.e[1] - h) * t + .004) hid = true; } list.push({ it, kind, sx, sy, w, hid }); };
   items.forEach(it => { if ((it.type === 'sym' || it.type === 'wp') && !hiddenIt(it)) put(it, it.x, it.y, it.type); });
+  if (SIG.cas.length) SIG.aree(o, (x, y) => { const a = x / S, b = y / S, h = topAt(x, y) * C.k, w = m[3] * a + m[7] * h + m[11] * b + m[15]; return w <= .01 ? null : [((m[0] * a + m[4] * h + m[8] * b + m[12]) / w + 1) / 2 * r.width, (1 - (m[1] * a + m[5] * h + m[9] * b + m[13]) / w) / 2 * r.height]; }, 1);
   SIG.list().forEach(s => { const it = SIG.itOf(s); put(it, it.x, it.y, 'sym'); });
   if (room && !hidL.has('here')) { peers.forEach(p => { if (!p.me && p.here) put(p, p.here.x, p.here.y, 'here'); }); if (here) put({ name: I18N.t('You'), mid: myMid }, here.x, here.y, 'here'); }
   list.sort((a, b) => b.w - a.w); T3.spots = [];
