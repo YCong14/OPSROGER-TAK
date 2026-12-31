@@ -18,7 +18,8 @@ addEventListener('keydown', e => {
 function setTitle() { $('title').textContent = room ? room.replace(/-/g, ' ').toUpperCase() + (roomLocked ? ' · LOCKED' : '') : name; }
 function setImg(src, opt = {}) {
   return new Promise(res => {
-    const i = new Image();
+    const i = new Image(), web = /^https?:/.test(src); let giro = 0;
+    if (web) i.crossOrigin = 'anonymous'; // la mappa della stanza sta su un altro server: senza permesso il 3D e l'esportazione non possono leggerla
     i.onload = () => {
       if (opt.solo && room) return res(false);
       img = i;
@@ -29,7 +30,9 @@ function setImg(src, opt = {}) {
       draw();
       res(true);
     };
-    i.onerror = () => res(false);
+    i.onerror = () => { // copia vecchia in memoria senza permesso: si richiede; se il server non lo da', si vede almeno in 2D
+      if (web && giro < 2) { giro++; if (giro === 2) i.removeAttribute('crossorigin'); i.src = src + (giro === 1 ? (src.includes('?') ? '&' : '?') + 'c=1' : ''); } else res(false);
+    };
     i.src = src;
   });
 }

@@ -85,7 +85,7 @@
       if (!g) {
         if (Math.hypot(ev.clientX - x0, ev.clientY - y0) < 6) return;
         if (lockedOut()) { end(); return; }
-        const z = Math.min(110, Math.max(26, symS() * v.s * 1.6));
+        const z = T3.on ? 44 : Math.min(110, Math.max(26, symS() * v.s * 1.6));
         g = thumb(z, z * .85, (cx, w, h) => drawThumb(cx, itemOf(u), w, h)); g.id = 'uGhost'; document.body.appendChild(g);
         try { btn.setPointerCapture(e.pointerId); } catch (_) {}
       }
@@ -97,7 +97,7 @@
       if (!had) return;
       btn.dataset.skip = '1'; setTimeout(() => { delete btn.dataset.skip; }, 0);
       // Fuori dalla mappa: non si piazza niente.
-      if (document.elementFromPoint(ev.clientX, ev.clientY) === c) put(u, world(ev));
+      const sotto = document.elementFromPoint(ev.clientX, ev.clientY), q = sotto === c ? world(ev) : sotto === ov3 ? pick3(ev) : null; if (q) put(u, q);
     };
     const cancel = ev => { if (ev.pointerId === e.pointerId) end(); };
     const end = () => { if (g) g.remove(); g = null; removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', cancel); };

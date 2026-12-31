@@ -52,7 +52,7 @@ let hfSig = '', hfOut = null;
 function heightField() {
   const M = landMask(), l = alts(), sig = l.map(a => [a.x, a.y, a.z].map(Math.round).join()).join('|');
   if (hfOut && hfSig === sig && hfOut.img === img) return hfOut;
-  const { W, H, land } = M, N = W * H, k = (W - 1) / img.width, h = new Float32Array(N), dist = new Float32Array(N).fill(1e4);
+  let { W, H, land } = M, N = W * H, k = (W - 1) / img.width, h = new Float32Array(N), dist = new Float32Array(N).fill(1e4);
   if (M.island) {
     for (let i = 0; i < N; i++) if (!land[i]) dist[i] = 0;
     const rel = (i, n, c) => { if (dist[n] + c < dist[i]) dist[i] = dist[n] + c; };
@@ -68,10 +68,75 @@ function heightField() {
   }
   // una passata leggera: toglie gli scalini, lascia le cime
   const o = h.slice(); for (let j = 1; j < H - 1; j++) for (let a = 1; a < W - 1; a++) { const i = j * W + a; if (land[i]) h[i] = o[i] * .5 + (o[i - 1] + o[i + 1] + o[i - W] + o[i + W]) * .125; }
-  hfSig = sig; return (hfOut = { img, W, H, h, top, M });
+  const mp = mapPreset(altKey()), C = mp && calGrid(), cl = (v, m) => Math.max(0, Math.min(m, Math.round(v))), al = u => h[cl(u[1], H - 1) * W + cl(u[0], W - 1)];
+  let roadD = null, U = 1, pit = null;
+  // le mappe con strade o gradoni misurati usano una griglia fitta il doppio
+  if (C && (mp.str || mp.gra)) {
+    const w0 = W, h0 = H, a0 = h, l0 = land; U = 2; W = w0 * 2 - 1; H = h0 * 2 - 1; N = W * H; k *= 2; h = new Float32Array(N); land = new Uint8Array(N);
+    for (let j = 0; j < H; j++) for (let a = 0; a < W; a++) { const x = a >> 1, y = j >> 1, X = x + (a & 1), Y = y + (j & 1), i = j * W + a, q = [y * w0 + x, y * w0 + X, Y * w0 + x, Y * w0 + X]; h[i] = (a0[q[0]] + a0[q[1]] + a0[q[2]] + a0[q[3]]) / 4; land[i] = l0[q[0]] || l0[q[1]] || l0[q[2]] || l0[q[3]] ? 1 : 0; }
+  }
+  // sotto i ponti c'e' mare, anche se nell'immagine il ponte sembra terra
+  if (C && mp.pon) for (const [x1, z1, x2, z2, w] of mp.pon) {
+    const p = C.at(x1, z1).map(v => v * k), q = C.at(x2, z2).map(v => v * k), dx = q[0] - p[0], dy = q[1] - p[1], L = Math.hypot(dx, dy), r = w * C.s * k / 2 + 1.5, o = r + 2, wet = (x, y) => !land[cl(y, H - 1) * W + cl(x, W - 1)];
+    for (let t = 0; t <= L; t += .5) { const x = p[0] + dx * t / L, y = p[1] + dy * t / L, nx = -dy / L, ny = dx / L; if (wet(x + nx * o, y + ny * o) && wet(x - nx * o, y - ny * o)) for (let b = cl(y - r - 1, H - 1); b <= cl(y + r + 1, H - 1); b++) for (let a = cl(x - r - 1, W - 1); a <= cl(x + r + 1, W - 1); a++) if (Math.abs((a - x) * dx / L + (b - y) * dy / L) <= .6 && Math.abs((a - x) * nx + (b - y) * ny) <= r) h[b * W + a] = 0; }
+  }
+  // strade: il terreno intorno si accorda all'altezza misurata, la carreggiata resta piana
+  if (C && mp.str) {
+    const R = 9 * U, V = U * U, D = roadD = new Float32Array(N).fill(1e4), Q = new Float32Array(N), n = new Float32Array(N), d = new Float32Array(N), S = [];
+    for (const r of mp.str) for (let i = 0; i + 5 < r.length; i += 3) S.push([...C.at(r[i], r[i + 1]).map(v => v * k), r[i + 2], ...C.at(r[i + 3], r[i + 4]).map(v => v * k), r[i + 5]]);
+    for (const [x1, y1, h1, x2, y2, h2] of S) {
+      const dx = x2 - x1, dy = y2 - y1, L = dx * dx + dy * dy || 1, e = (h1 + h2) / 2 - al([(x1 + x2) / 2, (y1 + y2) / 2]);
+      for (let j = Math.max(0, Math.floor(Math.min(y1, y2) - R)); j <= Math.min(H - 1, Math.max(y1, y2) + R); j++) for (let a = Math.max(0, Math.floor(Math.min(x1, x2) - R)); a <= Math.min(W - 1, Math.max(x1, x2) + R); a++) {
+        const i = j * W + a; if (!land[i]) continue;
+        const t = Math.max(0, Math.min(1, ((a - x1) * dx + (j - y1) * dy) / L)), q = Math.hypot(a - x1 - t * dx, j - y1 - t * dy), w = Math.exp(-q * q / 14 / V);
+        n[i] += w * e; d[i] += w; if (q < D[i]) { D[i] = q; Q[i] = h1 + (h2 - h1) * t; }
+      }
+    }
+    for (let i = 0; i < N; i++) if (D[i] < R) {
+      const v = Math.max(1, h[i] + n[i] / Math.max(d[i], 1e-6) * Math.exp(-D[i] * D[i] / 20 / V)), t = Math.max(0, Math.min(1, (2.6 - D[i]) / 1.6));
+      h[i] = v + (Q[i] - v) * t;
+    }
+  }
+  // gradoni e fondi piatti misurati: [altezza, sfumatura del bordo, x, z, x, z...], dal piu' grande al piu' piccolo
+  if (C && mp.gra) {
+    pit = new Uint8Array(N);
+    for (const g of mp.gra) {
+      const P = []; for (let i = 2; i + 1 < g.length; i += 2) P.push(C.at(g[i], g[i + 1]).map(v => v * k));
+      const f = g[1] * C.s * k, xs = P.map(p => p[0]), ys = P.map(p => p[1]);
+      for (let b = cl(Math.min(...ys) - f - 1, H - 1); b <= cl(Math.max(...ys) + f + 1, H - 1); b++) for (let a = cl(Math.min(...xs) - f - 1, W - 1); a <= cl(Math.max(...xs) + f + 1, W - 1); a++) {
+        let dn = false, e = 1e9; P.forEach((p, i) => { const q = P[(i + 1) % P.length], dx = q[0] - p[0], dy = q[1] - p[1], t = Math.max(0, Math.min(1, ((a - p[0]) * dx + (b - p[1]) * dy) / (dx * dx + dy * dy || 1))); e = Math.min(e, Math.hypot(a - p[0] - t * dx, b - p[1] - t * dy)); if ((p[1] > b) !== (q[1] > b) && a < p[0] + (b - p[1]) / (q[1] - p[1]) * dx) dn = !dn; });
+        const i = b * W + a, t = dn ? 1 : Math.max(0, 1 - e / f); if (!t || (roadD && roadD[i] < 1.8)) continue;
+        h[i] += (g[0] - h[i]) * t * t * (3 - 2 * t); if (dn) pit[i] = 1;
+      }
+    }
+  }
+  // sopra le gallerie la montagna sale subito dietro la bocca, senza toccare la strada
+  if (C && mp.gob) for (const [x, z, g, r] of mp.gob) {
+    const [px, py] = C.at(x, z).map(v => v * k), q = r * C.s * k;
+    for (let j = cl(py - 2 * q, H - 1); j <= cl(py + 2 * q, H - 1); j++) for (let a = cl(px - 2 * q, W - 1); a <= cl(px + 2 * q, W - 1); a++) {
+      const i = j * W + a, d = Math.hypot(a - px, j - py) / q; if (!land[i] || d > 2) continue;
+      const t = d < .55 ? 1 : (1 + Math.cos((d - .55) / 1.45 * Math.PI)) / 2; if (g > h[i]) h[i] += (g - h[i]) * t * (d > .8 && roadD && roadD[i] < 1.6 ? 0 : 1);
+    }
+  }
+  // le quote misurate comandano: il terreno passa esattamente da li' (tranne sulla carreggiata)
+  if (C && mp.str) for (let g = 0; g < 3; g++) for (const m of l) if (!m.e) {
+    const x = m.x * k, y = m.y * k; if (x < 1 || y < 1 || x > W - 2 || y > H - 2) continue;
+    const i = Math.floor(x), j = Math.floor(y), u = x - i, t = y - j, v = (h[j * W + i] * (1 - u) + h[j * W + i + 1] * u) * (1 - t) + (h[j * W + W + i] * (1 - u) + h[j * W + W + i + 1] * u) * t, e = m.z - v;
+    for (let b = cl(y - 5 * U, H - 1); b <= cl(y + 5 * U, H - 1); b++) for (let a = cl(x - 5 * U, W - 1); a <= cl(x + 5 * U, W - 1); a++) { const n = b * W + a, q = Math.max(0, Math.hypot(a - x, b - y) - .75); if (land[n]) h[n] += e * Math.exp(-q * q / 3.5 / (pit && pit[n] ? 1 : U * U)) * (roadD ? Math.min(1, Math.max(0, roadD[n] - .9)) : 1); }
+  }
+  // ponti: il piano sta staccato dal terreno, che sotto resta com'e' e non lo buca mai
+  const pon = [];
+  if (C && mp.pon) for (const [x1, z1, x2, z2, w, h1, h2] of mp.pon) {
+    const p = C.at(x1, z1), q = C.at(x2, z2), dx = q[0] - p[0], dy = q[1] - p[1], b = { p, q, r: w * C.s / 2, h1, h2, dx, dy, L: dx * dx + dy * dy }; pon.push(b);
+    for (let j = cl(Math.min(p[1], q[1]) * k - 4, H - 1); j <= cl(Math.max(p[1], q[1]) * k + 4, H - 1); j++) for (let a = cl(Math.min(p[0], q[0]) * k - 2, W - 1); a <= cl(Math.max(p[0], q[0]) * k + 2, W - 1); a++) {
+      const t = ((a / k - p[0]) * dx + (j / k - p[1]) * dy) / b.L, i = j * W + a; if (t >= 0 && t <= 1 && Math.hypot(a / k - p[0] - t * dx, j / k - p[1] - t * dy) <= b.r + 1.3 / k) h[i] = Math.min(h[i], h1 + (h2 - h1) * t - 2);
+    }
+  }
+  hfSig = sig; return (hfOut = { img, W, H, h, top, M, pon });
 }
-function heightAt(x, y) {
-  const f = heightField(), a = Math.min(f.W - 1.001, Math.max(0, x / img.width * (f.W - 1))), b = Math.min(f.H - 1.001, Math.max(0, y / img.height * (f.H - 1))), i = a | 0, j = b | 0, u = a - i, t = b - j, g = (p, q) => f.h[q * f.W + p];
+function heightAt(x, y, giu) { // giu: il terreno anche dove sopra passa un ponte
+  const f = heightField(); if (!giu) for (const b of f.pon) { const t = ((x - b.p[0]) * b.dx + (y - b.p[1]) * b.dy) / b.L; if (t >= 0 && t <= 1 && Math.hypot(x - b.p[0] - t * b.dx, y - b.p[1] - t * b.dy) <= b.r) return b.h1 + (b.h2 - b.h1) * t; }
+  const a = Math.min(f.W - 1.001, Math.max(0, x / img.width * (f.W - 1))), b = Math.min(f.H - 1.001, Math.max(0, y / img.height * (f.H - 1))), i = a | 0, j = b | 0, u = a - i, t = b - j, g = (p, q) => f.h[q * f.W + p];
   return (g(i, j) * (1 - u) + g(i + 1, j) * u) * (1 - t) + (g(i, j + 1) * (1 - u) + g(i + 1, j + 1) * u) * t;
 }
 
@@ -92,11 +157,19 @@ function altPreset(key) {
 async function altRestore(key) {
   if (!key || !window.squadKV) return; const was = room;
   if (room) { try { localStorage.setItem('squad-altkey:' + room, key); } catch (e) {} }
-  let l = null; try { l = await squadKV.get('alt:' + key); } catch (e) {}
-  if (room !== was || alts().length || !altBoss()) return;
+  const m = mapPreset(key), nv = (m && m.altv) || 1; let l = null, ov = 1; try { l = await squadKV.get('alt:' + key); ov = (await squadKV.get('altv:' + key)) || 1; } catch (e) {}
+  if (room !== was || !altBoss()) return;
+  // La mappa inclusa ha quote nuove: le stime vecchie si buttano, quelle misurate da chi usa l'app restano.
+  if (ov < nv) {
+    squadKV.put('altv:' + key, nv).catch(() => {}); const cur = alts(); if (!Array.isArray(l) && cur.length) l = clone(cur);
+    if (Array.isArray(l) && l.length) { const p = altPreset(key), mie = l.filter(a => !a.e && !p.some(q => Math.hypot(q.x - a.x, q.y - a.y) < 3)); l = p.filter(q => !mie.some(a => Math.hypot(q.x - a.x, q.y - a.y) < 3)).concat(mie); if (cur.length && !room) items = items.filter(i => i.type !== 'alt'); }
+  }
+  if (alts().length) return;
   if (!Array.isArray(l)) l = altPreset(key); // null = mai toccate, elenco vuoto = tolte apposta
   if (l.length) altPush(l);
 }
+// La mappa dell'ultima volta si riapre da sola, senza passare da "Apri": anche li' si guarda se ci sono quote nuove.
+setTimeout(function f(n) { if (room) return; if (img && mapPreset(mapKey)) { if (alts().length) altRestore(mapKey); } else if (!(n > 8)) setTimeout(f, 700, (n || 0) + 1); }, 1500);
 function altPush(l) {
   l = l.slice(0, ALT_MAX - alts().length).map(a => { const id = uuid(); return cleanItem(Object.assign(clone(a), { id }), id); }).filter(Boolean); if (!l.length) return 0;
   items.push(...l); record({ t: 'import', list: l }); pushAdd(l); save(); draw(); return l.length;
