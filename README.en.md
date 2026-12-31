@@ -28,7 +28,7 @@ Based on [RO-TAK](https://github.com/rice-evans/RO-TAK) by rice-evans. Unofficia
 | Tool | What it is for |
 |---|---|
 | **Real-time rooms** | A host, editors and five squads on the same map |
-| **Military symbols** | American (MIL-STD-2525) and NATO (APP-6), drag and drop |
+| **Military symbols** | American (MIL-STD-2525) and NATO (APP-6), drag and drop. Inside the [radio](https://github.com/YCong14/OPSROGER-RADIO/blob/main/README.en.md#who-places-symbols-on-the-map), Command verifies the JTACs’ symbols |
 | **Operations** | Briefing, objectives to tick off and an archive |
 | **Plans** | Up to eight per room, plus points of interest with descriptions |
 | **Activity** | Who did what, with recovery of deleted marks |
@@ -75,8 +75,6 @@ Everything runs in the browser: the photo is never sent to anyone.
 **Planned**
 
 - [ ] Create your map, stage 2: joining several photos, removing haze, game coordinates
-- [ ] An accurate Sawang grid
-- [ ] Sawang in 3D, like Ronograd
 
 ## Two tools, one operations room
 
