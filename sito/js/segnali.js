@@ -1,7 +1,7 @@
 /* Simboli militari dentro OPSROGER Radio. Li tiene il server della radio, che conosce i ruoli e decide chi vede cosa:
    HOST e Comando li mettono e li vedono tutti; quelli dei JTAC aspettano la conferma. Con la mappa aperta da sola tutto questo resta spento. */
 window.SIG = (function () {
-  const FRESCO = 10 * 60000, S = { on: false, role: '', list: [], skew: 0, cas: [], opts: {} }, tr = t => I18N.t(t);
+  const FRESCO = 10 * 60000, S = { on: false, role: '', list: [], skew: 0, cas: [], med: [], exf: null, ask: false, opts: {} }, tr = t => I18N.t(t);
   const boss = () => S.role === 'host' || S.role === 'comando', jt = () => S.role === 'jtac', pil = () => ['pilota', 'copilota', 'mitragliere'].includes(S.role), vola = () => S.role === 'pilota' || S.role === 'copilota', can = () => boss() || jt();
   const dico = m => { if (window.parent !== window) window.parent.postMessage(Object.assign({ opsr: 'sig' }, m), '*'); };
   const casa = m => { if (window.parent !== window) window.parent.postMessage(Object.assign({ opsr: 'mis' }, m), '*'); };
@@ -42,7 +42,7 @@ window.SIG = (function () {
   const raggio = () => Math.min(17 / v.s, Math.max(symS() * .55, 11 / v.s)); // mai cosi' grandi da coprire la mappa
   const _all = drawAll; drawAll = function () {
     _all(); if (flat3) return;
-    if (S.on && S.cas.length && img) { // l'area sta sotto i simboli
+    if (S.on && (S.cas.length || S.med.length || S.exf) && img) { // l'area sta sotto i simboli
       const m = ctx.getTransform(), pr = (x, y) => [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); aree(ctx, pr, dpr); ctx.restore();
     }
     list().forEach(s => { const it = itOf(s), R = raggio(); ctx.save(); ctx.translate(it.x, it.y); ctx.rotate(-v.r); ctx.globalAlpha = vecchio(s) ? .5 : 1; drawSym(ctx, it, 0, 0, R / .55); segno(ctx, s, R); ctx.restore(); });
@@ -54,7 +54,29 @@ window.SIG = (function () {
   const TIPO = { any: 'Any weapon', bomb: 'Bombs', rocket: 'Rockets', gun: 'Gun run' }, SCELTE = [['Small', 1], ['Mid', 2], ['Large', 3]];
   const casQui = () => S.on && img ? S.cas.filter(qui) : [], casDi = id => S.cas.find(q => q.sig === id) || null;
   const VIA = 10000, passata = q => q.old && now() - q.old.at < VIA ? q.old : null; // per 10 secondi si vede anche da dove si e' spostato
-  function aree(o, pr, k) { // pr: dalla mappa allo schermo   k: pixel per punto
+  /* ---- zone EXFIL: verdi e trasparenti. Croce = feriti, bandiera = fine missione ---- */
+  const exQui = () => S.on && img ? [...S.med.map(q => Object.assign({ tipo: 'med' }, q)), ...(S.exf ? [Object.assign({ tipo: 'fine', id: 'fine' }, S.exf)] : [])].filter(qui) : [], raggioEx = q => AREA[q.tipo === 'fine' ? q.size : 1] * img.width, exPos = new Map();
+  const ZONA = ['Safe', 'Enemies possible', 'Enemies nearby'];
+  function icona(o, tipo, x, y, r, col) { // una croce verde oppure una bandiera, in un cerchio scuro
+    o.beginPath(); o.arc(x, y, r, 0, TAU); o.fillStyle = 'rgba(10,20,14,.88)'; o.fill(); o.lineWidth = r * .16; o.strokeStyle = col; o.stroke(); o.fillStyle = col;
+    if (tipo === 'med') { const a = r * .2, b = r * .62; o.fillRect(x - a, y - b, a * 2, b * 2); o.fillRect(x - b, y - a, b * 2, a * 2); }
+    else { o.fillRect(x - r * .42, y - r * .62, r * .14, r * 1.24); o.beginPath(); o.moveTo(x - r * .28, y - r * .62); o.lineTo(x + r * .58, y - r * .28); o.lineTo(x - r * .28, y + r * .06); o.closePath(); o.fill(); }
+  }
+  function exfil(o, pr, k) {
+    exPos.clear(); o.save(); o.lineJoin = 'round'; o.textAlign = 'center'; o.textBaseline = 'middle';
+    exQui().forEach(q => {
+      const X = q.x * img.width, Y = q.y * img.height, R = raggioEx(q), P = [], m = pr(X, Y); if (!m) return; for (let i = 0; i < 72; i++) { const a = i / 72 * TAU, z = pr(X + Math.cos(a) * R, Y + Math.sin(a) * R); if (!z) { P.length = 0; break; } P.push(z); }
+      if (P.length && Math.max(...P.map(z => z[0])) - Math.min(...P.map(z => z[0])) < 58 * k) P.forEach((z, i) => { const a = i / 72 * TAU; z[0] = m[0] + Math.cos(a) * 29 * k; z[1] = m[1] + Math.sin(a) * 29 * k; }); // da lontano il cerchio resta leggibile
+      const certa = q.tipo === 'fine' || q.st === 'go' || q.st === 'load', col = certa ? '#22e06b' : '#d4af5a'; exPos.set(q.id, [m[0] / k, m[1] / k]); let su = m[1] - 20 * k, gp = m[1] + 20 * k, largo = 0;
+      if (P.length) { const giro = () => { o.beginPath(); P.forEach((z, i) => i ? o.lineTo(z[0], z[1]) : o.moveTo(z[0], z[1])); o.closePath(); }; giro(); o.setLineDash([9 * k, 6 * k]); o.lineWidth = 4.5 * k; o.strokeStyle = 'rgba(0,0,0,.55)'; o.stroke(); o.lineWidth = (certa ? 2.6 : 1.8) * k; o.strokeStyle = col; o.stroke(); o.setLineDash([]); su = Math.min(su, ...P.map(z => z[1])); gp = Math.max(gp, ...P.map(z => z[1])); largo = Math.max(...P.map(z => z[0])) - Math.min(...P.map(z => z[0])); }
+      icona(o, q.tipo, m[0], m[1], 14 * k, col);
+      const scritta = (t, y, c) => { o.font = `800 ${Math.max(11, Math.min(18, largo / k / 9)) * k}px "IBM Plex Sans", system-ui, sans-serif`; o.lineWidth = 4 * k; o.strokeStyle = 'rgba(0,0,0,.85)'; o.strokeText(t, m[0], y); o.fillStyle = c; o.fillText(t, m[0], y); };
+      scritta(tr(q.tipo === 'fine' ? 'EXFIL END OF MISSION' : 'EXFIL WOUNDED') + (q.tipo === 'med' ? ' ' + q.n : '') + (certa ? '' : ' ?'), su - 12 * k, col); if (q.tipo === 'med' && q.sec) scritta(tr(ZONA[q.sec]).toUpperCase(), gp + 13 * k, q.sec === 2 ? '#ff5a5a' : '#facc15');
+    });
+    o.restore();
+  }
+  function aree(o, pr, k) { attacchi(o, pr, k); exfil(o, pr, k); }
+  function attacchi(o, pr, k) { // pr: dalla mappa allo schermo   k: pixel per punto
     o.save(); o.lineJoin = 'round'; o.textAlign = 'center'; o.textBaseline = 'middle';
     casQui().forEach(q => {
       const viva = q.st === 'auth' || q.st === 'ack', X = q.x * img.width, Y = q.y * img.height, R = AREA[q.size] * img.width, P = []; if (q.st === 'done') return;
@@ -106,7 +128,7 @@ window.SIG = (function () {
     const t = elx('input'); t.type = 'text'; t.maxLength = 80; t.placeholder = 'Note: what it is doing, where it is going'; t.value = s.note; t.setAttribute('aria-label', 'Note'); t.onchange = () => { if (isBad(t.value)) { t.value = ''; return toast('That text is not allowed'); } s.note = t.value.trim(); salva({ note: s.note }); };
     f.append(q, c, t); return f;
   }
-  const chiudi = () => { aperto = ''; bozza = null; modCas = null; casAp = ''; nega = ''; firma = ''; dipingi(true); draw(); };
+  const chiudi = () => { aperto = ''; bozza = null; modCas = null; casAp = ''; exAp = ''; modEx = null; nega = ''; firma = ''; dipingi(true); draw(); };
   const MOTIVI = ['Not confirmed', 'Wrong position', 'Already reported'];
   let rifiuto = '';
   function azioni(s) {
@@ -146,10 +168,42 @@ window.SIG = (function () {
     if (noi && q.st !== 'done' && trova(q.sig) && qui(q)) r.append(bt('Move target', () => { sposta = q.sig; box.classList.remove('open'); toast('Click the new position. Esc cancels.'); cur3(); }));
     if (noi && q.st !== 'done' && !(boss() && q.st === 'req')) r.append(bt('ABORT', () => { ac('cas_abort'); chiudi(); }, 'no')); return [d, r];
   }
+  /* ---- schede delle zone EXFIL ---- */
+  let exAp = '', modEx = null; // modEx: il modulo che sto compilando
+  const STMED = { req: 'Waiting for a pilot', pok: 'Pilot ready: waiting for Command', go: 'Helicopter on the way', load: 'Wounded on board' }, SEGNALA = [['None', 'none'], ['Smoke', 'smoke'], ['Light signal', 'light']];
+  const feriti = q => `${q.lie} ${tr('lying')} · ${q.walk} ${tr('walking')}`, NOMED = ['Landing zone too hot', 'Low fuel', 'Busy'], NEGAMED = ['Area not safe', 'Treat them there', 'Not needed now'];
+  function chiediEx(tipo) { if (!img) return toast('Open a map first'); chiudi(); setTool('pan'); sposta = 'nuova:' + tipo; toast(tipo === 'med' ? 'Click where the helicopter should land. Esc cancels.' : 'Click the exit area. Esc cancels.'); cur3(); }
+  function testaEx(tipo, t, sotto2) { const h = elx('div', 'sgh'), n = raw(elx('div', 'sgn')), x = elx('button', 'u-x', '✕'); x.title = 'Close'; x.onclick = chiudi; n.append(elx('b', '', t), elx('span', '', sotto2)); h.append(miniEx(tipo), n, x); return h; }
+  const miniEx = tipo => thumb(34, 34, (x, a, z) => icona(x, tipo, a / 2, z / 2, Math.min(a, z) * .44, '#22e06b'));
+  function formEx() {
+    const m = modEx, f = elx('div', 'sgf'), med = m.tipo === 'med', r = elx('div', 'sgb');
+    if (med) {
+      [['lie', 'Lying down'], ['walk', 'Can walk']].forEach(([k, t]) => { const q = elx('div', 'sgq'), n = raw(elx('output', '', m[k])), set = d => { m[k] = Math.min(9, Math.max(0, m[k] + d)); n.textContent = m[k]; }, a = bt('−', () => set(-1)), b = bt('+', () => set(1)); a.setAttribute('aria-label', I18N.t('Fewer') + ': ' + I18N.t(t)); b.setAttribute('aria-label', I18N.t('More') + ': ' + I18N.t(t)); q.append(elx('span', 'pe', t), a, n, b); f.append(q); });
+      f.append(elx('div', 'pe', 'Is the area safe?'), scegli(ZONA.map((t, i) => [['Safe', 'Maybe', 'Enemies'][i], i]), m.sec, k => { m.sec = k; }), elx('div', 'pe', 'How do you mark it?'), scegli(SEGNALA, m.mark, k => { m.mark = k; }));
+    } else f.append(elx('div', 'pe', 'Area'), scegli(SCELTE, m.size, k => { m.size = k; S.exf || draw(); }));
+    const t = elx('input'); t.type = 'text'; t.maxLength = 80; t.placeholder = med ? 'Note for the pilot' : 'Note for everyone'; t.setAttribute('aria-label', t.placeholder); t.value = m.note; t.oninput = () => { m.note = t.value; }; f.append(t);
+    r.append(bt(med ? 'Send to the pilots' : 'Show to everyone', () => { if (isBad(m.note)) return toast('That text is not allowed'); if (med && !(m.lie + m.walk)) return toast('Say how many wounded'); casa(med ? { act: 'med_req', map: mapId(), x: m.x, y: m.y, lie: m.lie, walk: m.walk, sec: m.sec, mark: m.mark, note: m.note.trim() } : { act: 'exf_set', map: mapId(), x: m.x, y: m.y, size: m.size, note: m.note.trim() }); chiudi(); }, 'si'), bt('Cancel', chiudi, 'alt')); f.append(r); return f;
+  }
+  function schedaEx(q) {
+    const d = elx('div', 'sgd'), r = elx('div', 'sgb'), k = coord(q), muovi = () => bt('Move', () => { sposta = 'ex:' + q.id; box.classList.remove('open'); toast('Click the new position. Esc cancels.'); cur3(); });
+    if (q.tipo === 'fine') { d.append(elx('div', 'pe', 'Everyone leaves from here at the end'), riga('Placed by', q.by), riga('When', fa(q.at))); if (k) d.append(riga('Coordinates', k)); if (q.note) d.append(raw(elx('div', 'sgt', q.note))); if (boss()) r.append(muovi(), bt('Remove', () => { casa({ act: 'exf_off' }); chiudi(); }, 'alt')); return [d, r]; }
+    const ac = (a, x) => casa(Object.assign({ act: a, id: q.id }, x)), piena = q.by !== undefined; d.append(elx('div', 'sgw', STMED[q.st])); if (q.sec) d.append(elx('div', 'sgr1', ZONA[q.sec])); if (k) d.append(riga('Coordinates', k)); if (!piena) return [d, r];
+    d.append(riga('Wounded', feriti(q)), riga('Requested by', q.by)); if (q.pilot) d.append(riga('Pilot', q.pilot)); if (q.ok) d.append(riga('Confirmed by', q.ok)); d.append(riga('Signal', tr((SEGNALA.find(z => z[1] === q.mark) || SEGNALA[0])[0])), riga('When', fa(q.at))); if (q.note) d.append(raw(elx('div', 'sgt', q.note)));
+    if (nega === q.id) { r.append(elx('div', 'pe', 'Why?')); const pl = vola() && !boss(); (pl ? NOMED : NEGAMED).forEach(t => r.append(bt(t, () => { nega = ''; ac(pl ? 'med_cant' : 'med_no', { why: t }); chiudi(); }))); r.append(bt('Back', () => { nega = ''; firma = ''; dipingi(true); }, 'alt')); return [d, r]; }
+    const no = (t, c) => bt(t, () => { nega = q.id; firma = ''; dipingi(true); }, c);
+    if (vola() && q.st === 'req') r.append(bt('I can go', () => ac('med_ok'), 'si'), no('Unable')); if (vola() && q.mypil && (q.st === 'pok' || q.st === 'go')) { if (q.st === 'go') r.append(bt('Wounded on board', () => ac('med_load'), 'si')); r.append(no('Unable')); } if (vola() && q.mypil && q.st === 'load') r.append(bt('Wounded delivered', () => { ac('med_done'); chiudi(); }, 'si'));
+    if (boss() && q.st === 'pok') r.append(bt('Confirm: helicopter goes', () => ac('med_go'), 'si')); if (boss() && (q.st === 'req' || q.st === 'pok')) r.append(no('Deny', 'no'));
+    if ((boss() || q.mine) && q.st !== 'load') { const g = scegli([['Safe', 0], ['Maybe', 1], ['Enemies', 2]], q.sec, z => ac('med_edit', { sec: z })); g.style.width = '100%'; r.append(elx('div', 'pe', 'Is the area safe?'), g, muovi()); if (!boss() || q.st === 'go') r.append(bt('Cancel the request', () => { ac('med_off'); chiudi(); }, 'no')); }
+    return [d, r];
+  }
+  function apriEx(id, centra) { const q = [...S.med.map(z => Object.assign({ tipo: 'med' }, z)), ...(S.exf ? [Object.assign({ tipo: 'fine', id: 'fine' }, S.exf)] : [])].find(z => z.id === id); if (!q) return; if (!qui(q)) return toast('This one is on another map'); if (centra) { if (T3.on) { const m = mx3(); T3.cam.x = q.x * img.width / m; T3.cam.y = q.y * img.height / m; ask3(); } else centerOn([q.x * img.width, q.y * img.height], false); } aperto = ''; bozza = null; modCas = null; casAp = ''; modEx = null; nega = ''; exAp = id; firma = ''; setTimeout(() => { dipingi(true); draw(); }, 60); }
+  const puntoEx = q => { const R = c.getBoundingClientRect(), z = exPos.get(q.id); return z ? [R.left + z[0], R.top + z[1]] : punto(q); }, collocaEx = q => q.id ? colloca(...puntoEx(q), T3.on ? 90 : Math.max(85, Math.min(150, raggioEx(q) * v.s + 20))) : colloca(...punto(q), 50);
+  const sottoEx = e => { const R = c.getBoundingClientRect(), x = e.clientX - R.left, y = e.clientY - R.top; for (const [id, z] of exPos) if (Math.hypot(z[0] - x, z[1] - y) < (e.pointerType === 'touch' ? 26 : 18)) return id; return ''; };
+  const exDi = id => exQui().find(q => q.id === id) || null;
   const puo = s => boss() || (jt() && (s.st === 'ok' || s.mine));
   function colloca(px, py, via = 24, sin = false) { // vicino al simbolo, senza uscire dallo schermo; sul telefono sta in basso (CSS)
     if (innerWidth <= 760) { box.style.left = box.style.top = ''; return; }
-    const R = $('stage').getBoundingClientRect(), w = box.offsetWidth, h = box.offsetHeight; const X = px - R.left; let x = X + via, y = py - R.top - 30; if ((sin && X - w - via > 150) || x + w > R.width - 8) x = X - w - via; box.style.left = Math.max(8, x) + 'px'; box.style.top = Math.max(8, Math.min(R.height - h - 8, y)) + 'px';
+    const R = $('stage').getBoundingClientRect(), w = box.offsetWidth, h = box.offsetHeight; const X = px - R.left; let x = X + via, y = py - R.top - 30; if ((sin && X - w - via > 150) || x + w > (coda.classList.contains('open') && coda.offsetLeft > 400 ? coda.offsetLeft : R.width) - 8) x = X - w - via; box.style.left = Math.max(8, x) + 'px'; box.style.top = Math.max(8, Math.min(R.height - h - 8, y)) + 'px';
   }
   function punto(s) { // dov'e' il simbolo sullo schermo
     const R = c.getBoundingClientRect(); if (T3.on) { const q = (T3.spots || []).find(q => q.it.id === (s.sig || s.id)); return q ? [R.left + q.x, R.top + q.y] : [R.left + R.width / 2, R.top + R.height / 2]; }
@@ -160,6 +214,11 @@ window.SIG = (function () {
   let premuto = 0; addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('#sigcard,#sigbox')) premuto = Date.now(); }, true); ['pointerup', 'pointercancel'].forEach(t => addEventListener(t, () => { if (premuto) setTimeout(() => { premuto = 0; if (S.on) { dipingi(); dipingiCoda(); } }, 30); }, true)); // mai ridisegnare sotto il dito
   function dipingi(ora) {
     if (Date.now() - premuto < 2000 && !ora) return;
+    const ex = exAp && exDi(exAp); if (exAp && !ex) exAp = '';
+    if ((ex || modEx) && !sposta && img) {
+      const z = modEx || ex, g = ['ex', JSON.stringify(ex ? z : [z.x, z.y]), S.role, nega, Math.floor(now() / 30000), I18N.lang].join('|'); if (g === firma || (modEx && firma.startsWith('ex|') && box.contains(document.activeElement))) return; firma = g; box.dataset.id = z.id || '-'; box.textContent = ''; box.classList.remove('solo');
+      box.append(testaEx(z.tipo, tr(z.tipo === 'fine' ? 'EXFIL END OF MISSION' : 'EXFIL WOUNDED') + (z.n ? ' ' + z.n : ''), z.squad ? tr('Squad') + ' ' + (I18N.lang === 'it' ? z.squad : { ROSSO: 'RED', ARANCIONE: 'ORANGE', BLU: 'BLUE', VERDE: 'GREEN', GIALLO: 'YELLOW' }[z.squad] || z.squad) : ''), ...(modEx ? [formEx()] : schedaEx(z))); box.classList.add('open'); collocaEx(z); return;
+    }
     const q = casAp && S.cas.find(z => z.id === casAp); if (casAp && !q) casAp = '';
     if (q && !sposta && img) {
       const g = ['cas', JSON.stringify(q), S.role, nega, Math.floor(now() / 30000), I18N.lang].join('|'); if (g === firma) return; firma = g; box.dataset.id = q.id; box.textContent = ''; box.classList.remove('solo');
@@ -182,8 +241,9 @@ window.SIG = (function () {
     if (Date.now() - premuto < 2000) return;
     const w = S.on && can() ? S.list.filter(s => s.st === 'wait' && (boss() || s.mine)) : [], altre = {}; if (S.on && img) S.list.forEach(s => { if (!qui(s)) altre[s.map.n || '?'] = (altre[s.map.n || '?'] || 0) + 1; }); else if (S.on) S.list.forEach(s => { altre[s.map.n || '?'] = (altre[s.map.n || '?'] || 0) + 1; });
     const cs = S.on ? S.cas.filter(q => q.by !== undefined && (can() || pil())) : [];
-    const g = JSON.stringify([cs.map(q => [q.id, q.st, q.moved, q.n, q.pilot, q.sidc, qui(q)]), w.map(s => [s.id, s.sidc, s.n, s.by, qui(s)]), altre, S.role, Math.floor(now() / 30000), I18N.lang, !!img]); if (g === codaF) return; codaF = g;
-    coda.textContent = ''; const nA = Object.keys(altre); coda.classList.toggle('open', !!w.length || !!nA.length || !!cs.length); if (!w.length && !nA.length && !cs.length) return;
+    const ms = S.on ? S.med.filter(q => q.by !== undefined || qui(q)) : [], chiede = S.on && !!img && S.ask && !S.med.some(q => q.mine), fine = S.on && !!img && (S.exf || boss());
+    const g = JSON.stringify([ms, chiede, !!fine, S.exf, cs.map(q => [q.id, q.st, q.moved, q.n, q.pilot, q.sidc, qui(q)]), w.map(s => [s.id, s.sidc, s.n, s.by, qui(s)]), altre, S.role, Math.floor(now() / 30000), I18N.lang, !!img]); if (g === codaF) return; codaF = g;
+    coda.textContent = ''; const nA = Object.keys(altre), qc = !!(ms.length || chiede || fine); coda.classList.toggle('open', qc || !!w.length || !!nA.length || !!cs.length); if (!qc && !w.length && !nA.length && !cs.length) return;
     if (cs.length) { const h = elx('div', 'sgc cas'); h.append(elx('span', '', 'Air support'), raw(elx('b', '', cs.length))); coda.append(h); }
     cs.forEach(q => { const k = elx('button', 'sgk'); k.type = 'button'; const t = raw(elx('span')); t.append(elx('b', '', 'CAS ' + q.n + ' · ' + nome({ sidc: q.sidc, std: '2525' })[0] + (q.q > 1 ? ' ×' + q.q : '')), elx('i', '', tr(q.moved ? 'Target moved' : STATO[q.st]) + (q.pilot ? ' · ' + q.pilot : ''))); k.append(thumb(34, 30, (x, a, z) => drawThumb(x, { sidc: q.sidc, std: '2525', o: {} }, a, z)), t); k.title = 'Show on the map'; k.onclick = () => apriCas(q); coda.append(k); });
     if (w.length) { const h = elx('div', 'sgc'); h.append(elx('span', '', boss() ? 'To verify' : 'Waiting for Command'), raw(elx('b', '', w.length))); coda.append(h); }
@@ -193,6 +253,10 @@ window.SIG = (function () {
       r.append(k); if (boss()) { const y = bt('✓', () => dico({ act: 'ok', id: s.id }), 'si'); y.title = 'Confirm'; y.setAttribute('aria-label', 'Confirm'); r.append(y); } coda.append(r);
     });
     if (w.length > 6) coda.append(raw(elx('div', 'pe', '+' + (w.length - 6))));
+    if (qc) { const h = elx('div', 'sgc'); h.append(raw(elx('span', '', 'EXFIL'))); coda.append(h); }
+    const voce = (id, tipo, t, s) => { const k = elx('button', 'sgk'), n = raw(elx('span')); k.type = 'button'; n.append(elx('b', '', t), elx('i', '', s)); k.append(miniEx(tipo), n); k.title = 'Show on the map'; k.onclick = () => apriEx(id, true); coda.append(k); };
+    ms.forEach(q => voce(q.id, 'med', tr('Wounded') + ' ' + q.n + (q.lie === undefined ? '' : ' · ' + (q.lie + q.walk)), tr(STMED[q.st]) + (q.pilot ? ' · ' + q.pilot : ''))); if (S.exf) voce('fine', 'fine', tr('End of mission'), tr('Everyone leaves from here'));
+    if (chiede) coda.append(bt('Request a helicopter for wounded', () => chiediEx('med'), 'si')); if (boss() && img && !S.exf) coda.append(bt('Set the exit area', () => chiediEx('fine')));
     nA.forEach(n => coda.append(raw(elx('div', 'pe', (I18N.lang === 'it' ? `Simboli su ${n}: ${altre[n]}. Apri quella mappa per vederli.` : `Symbols on ${n}: ${altre[n]}. Open that map to see them.`)))));
   }
 
@@ -212,16 +276,21 @@ window.SIG = (function () {
   let giu = null;
   [c, ov3].forEach(el => {
     el.addEventListener('pointerdown', e => { giu = e.button === 0 && tool === 'pan' ? [e.clientX, e.clientY] : null; }, true);
-    el.addEventListener('pointermove', e => { if (e.pointerType === 'touch' || e.buttons || !S.on) return; const s = tool === 'pan' && !sposta ? sotto(e) : null, id = s ? s.id : ''; if (id !== mira) { mira = id; if (!sposta) el.style.cursor = id ? 'pointer' : ''; firma = ''; dipingi(true); } });
+    el.addEventListener('pointermove', e => { if (e.pointerType === 'touch' || e.buttons || !S.on) return; const s = tool === 'pan' && !sposta ? sotto(e) : null, id = s ? s.id : ''; if (!id && !mira && !sposta && tool === 'pan' && (S.med.length || S.exf)) el.style.cursor = sottoEx(e) ? 'pointer' : ''; if (id !== mira) { mira = id; if (!sposta) el.style.cursor = id ? 'pointer' : ''; firma = ''; dipingi(true); } });
     el.addEventListener('pointerleave', () => { if (mira) { mira = ''; dipingi(); } });
     el.addEventListener('pointerup', e => {
       const t = giu && Math.hypot(e.clientX - giu[0], e.clientY - giu[1]) < 6; giu = null; if (!t || !S.on || tool !== 'pan') return;
+      if (/^(nuova|ex):/.test(sposta)) {
+        const q = T3.on ? pick3(e) : world(e), [a, id] = sposta.split(':'); if (!q) return; const x = q[0] / img.width, y = q[1] / img.height; if (x < 0 || y < 0 || x > 1 || y > 1) return toast('Click on the map'); sposta = ''; cur3(); firma = ''; if ($('toast')) $('toast').style.opacity = '0';
+        if (a === 'nuova') { modEx = { tipo: id, x, y, lie: 1, walk: 0, sec: 0, mark: 'none', size: 2, note: '' }; setTimeout(() => { dipingi(true); draw(); }, 0); } else casa(id === 'fine' ? { act: 'exf_move', x, y } : { act: 'med_edit', id, x, y }); return;
+      }
       if (sposta) { const q = T3.on ? pick3(e) : world(e), s = trova(sposta); sposta = ''; cur3(); if (!s || !q) return; const x = q[0] / img.width, y = q[1] / img.height; if (x < 0 || y < 0 || x > 1 || y > 1) return toast('Click on the map'); dico({ act: 'edit', id: s.id, x, y }); if (jt() && s.st === 'ok') { toast('Sent to Command'); chiudi(); } return; }
-      const s = sotto(e), kq = s && S.cas.find(q => q.sig === s.id && q.by !== undefined); if (kq && (can() || pil())) { aperto = ''; bozza = null; modCas = null; nega = ''; casAp = kq.id; firma = ''; dipingi(true); draw(); } else if (s) { casAp = ''; modCas = null; aperto = s.id; bozza = null; rifiuto = ''; firma = ''; sel = null; multi = []; dipingi(); draw(); } else if (aperto || bozza || casAp) chiudi();
+      const zx = sottoEx(e); if (zx) { apriEx(zx); return; }
+      exAp = ''; modEx = null; const s = sotto(e), kq = s && S.cas.find(q => q.sig === s.id && q.by !== undefined); if (kq && (can() || pil())) { aperto = ''; bozza = null; modCas = null; nega = ''; casAp = kq.id; firma = ''; dipingi(true); draw(); } else if (s) { casAp = ''; modCas = null; aperto = s.id; bozza = null; rifiuto = ''; firma = ''; sel = null; multi = []; dipingi(); draw(); } else if (box.classList.contains('open')) chiudi();
     });
   });
-  addEventListener('keydown', e => { if (e.key !== 'Escape' || !(sposta || aperto || bozza || casAp)) return; if (sposta) { sposta = ''; cur3(); firma = ''; dipingi(true); } else chiudi(); e.stopPropagation(); }, true);
-  const _d = draw; draw = function () { _d(); if (S.on) { if (aperto || mira || bozza || casAp) { firma = firma && innerWidth > 760 && box.classList.contains('open') ? ((q => q ? collocaCas(q) : colloca(...punto(bozza || trova(aperto) || trova(mira) || { x: .5, y: .5 })))(S.cas.find(z => z.id === casAp)), firma) : firma; dipingi(); } dipingiCoda(); } };
+  addEventListener('keydown', e => { if (e.key !== 'Escape' || !(sposta || aperto || bozza || casAp || exAp || modEx)) return; if (sposta) { sposta = ''; cur3(); firma = ''; dipingi(true); } else chiudi(); e.stopPropagation(); }, true);
+  const _d = draw; draw = function () { _d(); if (S.on) { if (exAp || modEx) { const q = modEx || exDi(exAp); if (q && innerWidth > 760 && box.classList.contains('open')) collocaEx(q); dipingi(); } else if (aperto || mira || bozza || casAp) { firma = firma && innerWidth > 760 && box.classList.contains('open') ? ((q => q ? collocaCas(q) : colloca(...punto(bozza || trova(aperto) || trova(mira) || { x: .5, y: .5 })))(S.cas.find(z => z.id === casAp)), firma) : firma; dipingi(); } dipingiCoda(); } };
 
   /* ---- dal pannello Unita' alla radio ---- */
   function put(it, p) {
@@ -238,12 +307,14 @@ window.SIG = (function () {
     S.on = !!m.on; S.role = String(m.role || ''); S.skew = Number(m.skew) || 0;
     const cp = new Map(S.cas.map(q => [q.id, q.x + ',' + q.y])); S.opts = m.opts || {}; S.cas = (Array.isArray(m.cas) ? m.cas : []).filter(q => q && typeof q.id === 'string' && q.map && q.x >= 0 && q.x <= 1 && q.y >= 0 && q.y <= 1 && AREA[q.size]).slice(0, 20);
     S.cas.forEach(q => { if (cp.has(q.id) && cp.get(q.id) !== q.x + ',' + q.y) { setTimeout(() => { draw(); if (T3.on) ask3(); }, VIA + 200); if (q.mypil && qui(q)) setTimeout(() => apriCas(q), 50); } }); // il pilota si ritrova subito sul punto nuovo
+    const okP = q => q && q.map && q.x >= 0 && q.x <= 1 && q.y >= 0 && q.y <= 1, mp = new Map(S.med.map(q => [q.id, q.x + ',' + q.y])); S.ask = !!m.ask; S.exf = okP(m.exf) && AREA[m.exf.size] ? m.exf : null; S.med = (Array.isArray(m.med) ? m.med : []).filter(q => okP(q) && typeof q.id === 'string' && STMED[q.st]).slice(0, 10);
+    S.med.forEach(q => { if (q.mypil && mp.has(q.id) && mp.get(q.id) !== q.x + ',' + q.y && qui(q)) setTimeout(() => apriEx(q.id, true), 50); });
     S.list = (Array.isArray(m.list) ? m.list : []).filter(s => s && typeof s.id === 'string' && /^\d{20}$/.test(s.sidc) && s.x >= 0 && s.x <= 1 && s.y >= 0 && s.y <= 1 && s.map).slice(0, 400).map(s => Object.assign({}, s, { std: s.std === 'APP6' ? 'APP6' : '2525', n: Math.min(99, Math.max(1, s.n | 0)), sure: s.sure !== false, note: String(s.note || '').slice(0, 80), by: String(s.by || '').slice(0, 20), ok: String(s.ok || '').slice(0, 20) }));
     if (prima && !m.first) S.list.forEach(s => { if (was.get(s.id) !== s.st) nuovi.set(s.id, performance.now()); }); if (nuovi.size && !anim) anim = requestAnimationFrame(batti);
-    $('stage').classList.toggle('sigon', S.on); $('stage').classList.toggle('nosym', S.on && !can()); if (S.on && !can()) { bozza = null; sposta = ''; if (c0 || !prima) { $('units').classList.remove('open'); $('stage').classList.remove('units'); } if (tool === 'sym') setTool('pan'); }
-    if (!S.on) { aperto = mira = ''; bozza = null; codaF = ''; coda.classList.remove('open'); box.classList.remove('open'); }
+    $('stage').classList.toggle('sigon', S.on); $('stage').classList.toggle('nosym', S.on && !can()); if (S.on && !can()) { bozza = null; if (!/^(nuova|ex):/.test(sposta)) sposta = ''; if (c0 || !prima) { $('units').classList.remove('open'); $('stage').classList.remove('units'); } if (tool === 'sym') setTool('pan'); }
+    if (!S.on) { aperto = mira = exAp = ''; modEx = null; bozza = null; codaF = ''; coda.classList.remove('open'); box.classList.remove('open'); }
     draw(); if (T3.on) ask3();
   });
-  setInterval(() => { if (S.on && (S.list.length || S.cas.length) && !document.hidden) { draw(); if (T3.on) ask3(); } }, 20000);
-  return { get on() { return S.on; }, get cas() { return S.cas; }, aree, can, list, itOf, segno, vecchio, put, get role() { return S.role; }, mapId };
+  setInterval(() => { if (S.on && (S.list.length || S.cas.length || S.med.length) && !document.hidden) { draw(); if (T3.on) ask3(); } }, 20000);
+  return { get on() { return S.on; }, get cas() { return S.cas; }, get zone() { return S.cas.length + S.med.length + (S.exf ? 1 : 0); }, get med() { return S.med; }, get exf() { return S.exf; }, aree, can, list, itOf, segno, vecchio, put, get role() { return S.role; }, mapId };
 })();
