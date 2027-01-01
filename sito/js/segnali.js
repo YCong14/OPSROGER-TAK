@@ -194,6 +194,7 @@ window.SIG = (function () {
     if (vola() && q.st === 'req') r.append(bt('I can go', () => ac('med_ok'), 'si'), no('Unable')); if (vola() && q.mypil && (q.st === 'pok' || q.st === 'go')) { if (q.st === 'go') r.append(bt('Wounded on board', () => ac('med_load'), 'si')); r.append(no('Unable')); } if (vola() && q.mypil && q.st === 'load') r.append(bt('Wounded delivered', () => { ac('med_done'); chiudi(); }, 'si'));
     if (boss() && q.st === 'pok') r.append(bt('Confirm: helicopter goes', () => ac('med_go'), 'si')); if (boss() && (q.st === 'req' || q.st === 'pok')) r.append(no('Deny', 'no'));
     if ((boss() || q.mine) && q.st !== 'load') { const g = scegli([['Safe', 0], ['Maybe', 1], ['Enemies', 2]], q.sec, z => ac('med_edit', { sec: z })); g.style.width = '100%'; r.append(elx('div', 'pe', 'Is the area safe?'), g, muovi()); if (!boss() || q.st === 'go') r.append(bt('Cancel the request', () => { ac('med_off'); chiudi(); }, 'no')); }
+    if (boss() && q.st === 'load') r.append(bt('Cancel the request', () => { ac('med_off'); chiudi(); }, 'no'));
     return [d, r];
   }
   function apriEx(id, centra) { const q = [...S.med.map(z => Object.assign({ tipo: 'med' }, z)), ...(S.exf ? [Object.assign({ tipo: 'fine', id: 'fine' }, S.exf)] : [])].find(z => z.id === id); if (!q) return; if (!qui(q)) return toast('This one is on another map'); if (centra) { if (T3.on) { const m = mx3(); T3.cam.x = q.x * img.width / m; T3.cam.y = q.y * img.height / m; ask3(); } else centerOn([q.x * img.width, q.y * img.height], false); } aperto = ''; bozza = null; modCas = null; casAp = ''; modEx = null; nega = ''; exAp = id; firma = ''; setTimeout(() => { dipingi(true); draw(); }, 60); }
@@ -273,10 +274,19 @@ window.SIG = (function () {
     if (T3.on) { const q = spot3(e); return q && q.it.sig ? trova(q.it.id) : null; }
     const p = world(e), R = raggio() * 1.1 + (e.pointerType === 'touch' ? 8 / v.s : 0); return list().filter(s => Math.hypot(s.x * img.width - p[0], s.y * img.height - p[1]) < R).pop() || null;
   }
+  // Gomma e tasto Canc: tolgono simboli e zone a chi ne ha il diritto, agli altri spiegano chi puo' farlo. Se c'e' gente in volo si apre la scheda, per non annullare per sbaglio.
+  function togli(id, ex) {
+    if (ex) {
+      const q = exDi(ex); if (!q) return; if (q.tipo === 'fine') { if (!boss()) return toast('Only Command and HOST can remove it'); casa({ act: 'exf_off' }); return chiudi(); }
+      if (!boss() && !q.mine) return toast('Only who asked, Command and HOST can remove it'); if (q.st === 'go' || q.st === 'load') { toast('The helicopter is already working on it: cancel from here'); return apriEx(ex); } casa({ act: 'med_off', id: q.id }); return chiudi();
+    }
+    const s = trova(id); if (!s) return; if (!boss() && !(jt() && s.mine && s.st === 'wait')) return toast('Only Command and HOST can remove it'); const k = casDi(s.id); if (k && k.st !== 'done') { toast('There is an air strike on it: press ABORT first'); return apriCas(k); } dico({ act: 'del', id: s.id }); chiudi();
+  }
+  addEventListener('keydown', e => { if ((e.key !== 'Delete' && e.key !== 'Backspace') || !S.on || !(aperto || exAp) || e.target.matches('input, textarea, select')) return; e.preventDefault(); e.stopImmediatePropagation(); togli(aperto, exAp); }, true);
   const cur3 = () => { const k = sposta ? 'crosshair' : ''; c.style.cursor = k; ov3.style.cursor = k; };
   let giu = null;
   [c, ov3].forEach(el => {
-    el.addEventListener('pointerdown', e => { giu = e.button === 0 && tool === 'pan' ? [e.clientX, e.clientY] : null; }, true);
+    el.addEventListener('pointerdown', e => { if (S.on && !document.hasFocus()) window.focus(); if (S.on && tool === 'eraser' && e.button === 0) { const z = sottoEx(e), s = z ? null : sotto(e); if (z || s) { e.stopImmediatePropagation(); e.preventDefault(); togli(s && s.id, z); return; } } giu = e.button === 0 && tool === 'pan' ? [e.clientX, e.clientY] : null; }, true);
     el.addEventListener('pointermove', e => { if (e.pointerType === 'touch' || e.buttons || !S.on) return; const s = tool === 'pan' && !sposta ? sotto(e) : null, id = s ? s.id : ''; if (!id && !mira && !sposta && tool === 'pan' && (S.med.length || S.exf)) el.style.cursor = sottoEx(e) ? 'pointer' : ''; if (id !== mira) { mira = id; if (!sposta) el.style.cursor = id ? 'pointer' : ''; firma = ''; dipingi(true); } });
     el.addEventListener('pointerleave', () => { if (mira) { mira = ''; dipingi(); } });
     el.addEventListener('pointerup', e => {
