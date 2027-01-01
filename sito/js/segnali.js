@@ -236,14 +236,14 @@ window.SIG = (function () {
   }
 
   /* ---- elenco da verificare ---- */
-  let codaF = '';
+  let codaF = '', azAp = false;
   function dipingiCoda() {
     if (Date.now() - premuto < 2000) return;
     const w = S.on && can() ? S.list.filter(s => s.st === 'wait' && (boss() || s.mine)) : [], altre = {}; if (S.on && img) S.list.forEach(s => { if (!qui(s)) altre[s.map.n || '?'] = (altre[s.map.n || '?'] || 0) + 1; }); else if (S.on) S.list.forEach(s => { altre[s.map.n || '?'] = (altre[s.map.n || '?'] || 0) + 1; });
     const cs = S.on ? S.cas.filter(q => q.by !== undefined && (can() || pil())) : [];
-    const ms = S.on ? S.med.filter(q => q.by !== undefined || qui(q)) : [], chiede = S.on && !!img && S.ask && !S.med.some(q => q.mine), fine = S.on && !!img && (S.exf || boss());
-    const g = JSON.stringify([ms, chiede, !!fine, S.exf, cs.map(q => [q.id, q.st, q.moved, q.n, q.pilot, q.sidc, qui(q)]), w.map(s => [s.id, s.sidc, s.n, s.by, qui(s)]), altre, S.role, Math.floor(now() / 30000), I18N.lang, !!img]); if (g === codaF) return; codaF = g;
-    coda.textContent = ''; const nA = Object.keys(altre), qc = !!(ms.length || chiede || fine); coda.classList.toggle('open', qc || !!w.length || !!nA.length || !!cs.length); if (!qc && !w.length && !nA.length && !cs.length) return;
+    const ms = S.on ? S.med.filter(q => q.by !== undefined || qui(q)) : [], chiede = S.on && !!img && S.ask && !S.med.some(q => q.mine), azi = !S.on || !img ? [] : [can() && [boss() ? 'Place a symbol' : 'Report an enemy', () => { if (!$('units').classList.contains('open')) $('b-sym').click(); }], chiede && ['Request a helicopter for wounded', () => chiediEx('med')], boss() && !S.exf && ['Set the exit area', () => chiediEx('fine')]].filter(Boolean);
+    const g = JSON.stringify([ms, azi.map(q => q[0]), azAp, S.exf, cs.map(q => [q.id, q.st, q.moved, q.n, q.pilot, q.sidc, qui(q)]), w.map(s => [s.id, s.sidc, s.n, s.by, qui(s)]), altre, S.role, Math.floor(now() / 30000), I18N.lang, !!img]); if (g === codaF) return; codaF = g;
+    coda.textContent = ''; const nA = Object.keys(altre), righe = !!(ms.length || S.exf || w.length || cs.length || nA.length), qc = righe || !!azi.length; coda.classList.toggle('open', qc); coda.classList.toggle('solo', !righe && !azAp); if (!qc) { azAp = false; return; }
     if (cs.length) { const h = elx('div', 'sgc cas'); h.append(elx('span', '', 'Air support'), raw(elx('b', '', cs.length))); coda.append(h); }
     cs.forEach(q => { const k = elx('button', 'sgk'); k.type = 'button'; const t = raw(elx('span')); t.append(elx('b', '', 'CAS ' + q.n + ' · ' + nome({ sidc: q.sidc, std: '2525' })[0] + (q.q > 1 ? ' ×' + q.q : '')), elx('i', '', tr(q.moved ? 'Target moved' : STATO[q.st]) + (q.pilot ? ' · ' + q.pilot : ''))); k.append(thumb(34, 30, (x, a, z) => drawThumb(x, { sidc: q.sidc, std: '2525', o: {} }, a, z)), t); k.title = 'Show on the map'; k.onclick = () => apriCas(q); coda.append(k); });
     if (w.length) { const h = elx('div', 'sgc'); h.append(elx('span', '', boss() ? 'To verify' : 'Waiting for Command'), raw(elx('b', '', w.length))); coda.append(h); }
@@ -253,11 +253,12 @@ window.SIG = (function () {
       r.append(k); if (boss()) { const y = bt('✓', () => dico({ act: 'ok', id: s.id }), 'si'); y.title = 'Confirm'; y.setAttribute('aria-label', 'Confirm'); r.append(y); } coda.append(r);
     });
     if (w.length > 6) coda.append(raw(elx('div', 'pe', '+' + (w.length - 6))));
-    if (qc) { const h = elx('div', 'sgc'); h.append(raw(elx('span', '', 'EXFIL'))); coda.append(h); }
     const voce = (id, tipo, t, s) => { const k = elx('button', 'sgk'), n = raw(elx('span')); k.type = 'button'; n.append(elx('b', '', t), elx('i', '', s)); k.append(miniEx(tipo), n); k.title = 'Show on the map'; k.onclick = () => apriEx(id, true); coda.append(k); };
+    if (ms.length || S.exf) { const h = elx('div', 'sgc'); h.append(raw(elx('span', '', 'EXFIL'))); coda.append(h); }
     ms.forEach(q => voce(q.id, 'med', tr('Wounded') + ' ' + q.n + (q.lie === undefined ? '' : ' · ' + (q.lie + q.walk)), tr(STMED[q.st]) + (q.pilot ? ' · ' + q.pilot : ''))); if (S.exf) voce('fine', 'fine', tr('End of mission'), tr('Everyone leaves from here'));
-    if (chiede) coda.append(bt('Request a helicopter for wounded', () => chiediEx('med'), 'si')); if (boss() && img && !S.exf) coda.append(bt('Set the exit area', () => chiediEx('fine')));
     nA.forEach(n => coda.append(raw(elx('div', 'pe', (I18N.lang === 'it' ? `Simboli su ${n}: ${altre[n]}. Apri quella mappa per vederli.` : `Symbols on ${n}: ${altre[n]}. Open that map to see them.`)))));
+    // in fondo: quello che il mio ruolo puo' fare adesso
+    if (azi.length) { const g = elx('div', 'sgaz'), b = bt(azAp ? 'Close' : '+ Action', () => { azAp = !azAp; codaF = ''; premuto = 0; dipingiCoda(); }, azAp ? 'alt' : righe ? '' : 'si'); b.setAttribute('aria-expanded', azAp); if (azAp) azi.forEach(([t, f]) => g.append(bt(t, () => { azAp = false; codaF = ''; f(); premuto = 0; dipingiCoda(); }))); if (azAp) coda.append(g); coda.append(b); }
   }
 
   function apriCas(q) {
@@ -304,6 +305,7 @@ window.SIG = (function () {
   addEventListener('message', e => {
     const m = e.data; if (window.parent === window || e.source !== window.parent || !m || m.opsr !== 'segnali') return;
     const prima = S.on, c0 = can(), was = new Map(S.list.map(s => [s.id, s.st]));
+    if ((m.lang === 'it' || m.lang === 'en') && m.lang !== I18N.lang) { const b = $('lang') && $('lang').querySelectorAll('button')[m.lang === 'it' ? 0 : 1]; if (b) b.click(); else I18N.set(m.lang); } // la lingua la decide la radio
     S.on = !!m.on; S.role = String(m.role || ''); S.skew = Number(m.skew) || 0;
     const cp = new Map(S.cas.map(q => [q.id, q.x + ',' + q.y])); S.opts = m.opts || {}; S.cas = (Array.isArray(m.cas) ? m.cas : []).filter(q => q && typeof q.id === 'string' && q.map && q.x >= 0 && q.x <= 1 && q.y >= 0 && q.y <= 1 && AREA[q.size]).slice(0, 20);
     S.cas.forEach(q => { if (cp.has(q.id) && cp.get(q.id) !== q.x + ',' + q.y) { setTimeout(() => { draw(); if (T3.on) ask3(); }, VIA + 200); if (q.mypil && qui(q)) setTimeout(() => apriCas(q), 50); } }); // il pilota si ritrova subito sul punto nuovo

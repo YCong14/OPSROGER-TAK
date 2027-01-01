@@ -8,5 +8,6 @@ if (window.parent !== window) {
   addEventListener('keydown', e => { if ((e.code === code || altri.includes(e.code)) && !e.ctrlKey && !e.metaKey && !e.altKey && !typing(e.target)) { if (e.code === 'Space') e.preventDefault(); if (!e.repeat) say(true, e.code); } });
   addEventListener('keyup', e => { if (e.code === giu) say(false); });
   addEventListener('blur', () => say(false)); document.addEventListener('visibilitychange', () => { if (document.hidden) say(false); });
+  addEventListener('pointerdown', () => window.parent.postMessage({ opsr: 'clic' }, '*'), true); // la radio chiude menu e canali
   window.parent.postMessage({ opsr: 'ciao' }, '*');
 }

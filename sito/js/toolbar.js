@@ -72,9 +72,10 @@ group('');
 mk('nl', svg(ICONS.nl), '9-lines and notes', () => nlOpen(!$('nl').classList.contains('open')));
 mk('menu', svg(ICONS.menu), 'Menu', () => { if (typeof closeSide === 'function') closeSide(); $('palette').classList.remove('open'); $('drawbar').classList.remove('open'); $('numbar').classList.remove('open'); closeSym(); $('menu').classList.toggle('open'); if ($('menu').classList.contains('open')) buildLegend(); });
 // Su web la barra sta a sinistra: larga con i nomi, stretta con le sole icone.
-const tbSmall = () => innerWidth <= 760;
-const tbTog = document.createElement('button'); tbTog.id = 'tbTog'; tbTog.type = 'button'; tbTog.innerHTML = svg(ICONS.side); tb.prepend(tbTog);
-function tbSize(min, keep) { const s = $('stage'); s.classList.toggle('tbmin', min); s.classList.toggle('tbover', !min && tbSmall()); tbTog.title = min ? 'Show names' : 'Icons only'; if (keep) { try { localStorage.setItem('squad-tb', min ? '1' : '0'); } catch (e) {} } }
+const NELLA_RADIO = window.parent !== window; if (NELLA_RADIO) document.documentElement.classList.add('inradio');
+const tbSmall = () => NELLA_RADIO || innerWidth <= 760; // dentro la radio si parte sempre da poche icone
+const tbTog = document.createElement('button'); tbTog.id = 'tbTog'; tbTog.type = 'button'; tbTog.innerHTML = NELLA_RADIO ? svg('M5 12h.01M12 12h.01M19 12h.01') + svg('M6 15l6-6 6 6') : svg(ICONS.side); tb.prepend(tbTog);
+function tbSize(min, keep) { const s = $('stage'); s.classList.toggle('tbmin', min); s.classList.toggle('tbover', !min && tbSmall()); tbTog.title = NELLA_RADIO ? (min ? 'All tools' : 'Fewer tools') : min ? 'Show names' : 'Icons only'; if (keep) { try { localStorage.setItem('squad-tb', min ? '1' : '0'); } catch (e) {} } }
 tbTog.onclick = () => tbSize(!$('stage').classList.contains('tbmin'), !tbSmall());
 { let m = tbSmall(); try { if (!m) m = localStorage.getItem('squad-tb') === '1'; } catch (e) {} if (!IS_ELECTRON) tbSize(m); }
 addEventListener('resize', () => { if (!IS_ELECTRON && tbSmall() && !$('stage').classList.contains('tbmin')) tbSize(true); });
@@ -82,6 +83,8 @@ addEventListener('resize', () => { if (!IS_ELECTRON && tbSmall() && !$('stage').
 const tbMore = () => tb.classList.toggle('more', tb.scrollTop + tb.clientHeight < tb.scrollHeight - 6);
 tb.addEventListener('scroll', tbMore, { passive: true }); new ResizeObserver(tbMore).observe(tb);
 tb.addEventListener('click', e => { if (tbSmall() && e.target.closest('.tg button')) tbSize(true); });
+if (NELLA_RADIO) tb.addEventListener('click', e => { if (e.target.closest('#b-draw')) tbSize(true); }, true); // prima si stringe, poi il riquadro dei disegni si apre accanto
+if (NELLA_RADIO) addEventListener('pointerdown', e => { if (!$('stage').classList.contains('tbmin') && !tb.contains(e.target)) tbSize(true); }, true);
 // Apre un riquadro accanto al pulsante che lo comanda.
 function popAt(p, b) {
   if (IS_ELECTRON || !p.classList.contains('open')) return;
