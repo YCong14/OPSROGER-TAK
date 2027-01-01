@@ -181,3 +181,15 @@ html.web #stage.v3 #selbar { bottom: 62px; }
 @media (pointer: coarse) { #sigcard .sb, #sigbox .sb { height: 40px; min-width: 40px; } .sgf input { height: 40px; font-size: 16px; } }
 #sigcard .sgr1 { padding: 5px 8px; border-radius: 6px; background: #5a2020; color: #fff; font-weight: 700; } #sigcard select { width: 100%; height: 32px; padding: 0 8px; border: 0; border-radius: 6px; background: #2a2a2d; color: #fff; font: inherit; } #sigcard .u-seg button { flex: 1 1 auto; padding: 0 6px; } #sigcard { max-height: calc(100% - 16px); overflow: auto; } #sigbox .sgc.cas b { background: #ff2d2d; color: #fff; } #sigbox > .sgk { flex: none; }
 @media (pointer: coarse) { #sigcard select { height: 40px; font-size: 16px; } }
+
+/* ---------- dentro la radio: strumenti a sinistra, cosa puo' fare il ruolo a destra ---------- */
+html.inradio :is(#clock, #lang) { display: none !important; } html.inradio #bar { right: auto; left: 10px; top: 8px; max-width: calc(100% - 270px); background: rgba(20,20,22,.9); }
+html.inradio #toolbar { left: 10px; top: 48px; } html.inradio #stage { --tw: 42px; }
+html.inradio #stage.tbmin #toolbar { bottom: auto; width: 46px; max-height: calc(100% - 60px); gap: 3px; } html.inradio #stage.tbmin #toolbar .tg, html.inradio #stage.tbmin #toolbar .tg.tr { display: contents; }
+html.inradio #stage.tbmin #toolbar button { height: 34px; } html.inradio #stage.tbmin #toolbar .tg button:not(#b-pan, #b-sym, #b-wp, #b-draw, #b-v3, .on, .arm) { display: none; } html.inradio #stage.tbmin #toolbar:has(:is(#b-draw, #b-text, #b-num).on) :is(#colorBtn, #sizeBtn, #b-undo), html.inradio #stage.tbmin #toolbar:has(#b-eraser.on) #b-undo { display: flex; }
+html.inradio #stage.tbmin #b-v3 { order: 1; } html.inradio #stage.tbmin #tbTog { order: 9; height: 30px; } html.inradio #tbTog svg { transform: none !important; } html.inradio #stage.tbmin #tbTog svg:last-child, html.inradio #stage:not(.tbmin) #tbTog svg:first-child { display: none; } html.inradio #stage.tbmin #tbTog svg { stroke-width: 3.4; }
+html.inradio #nav { top: auto; bottom: 12px; right: 12px; flex-direction: row; align-items: center; gap: 4px; padding: 4px 6px; border-radius: 10px; background: rgba(20,20,22,.9); } html.inradio #compass { width: 34px; height: 34px; } html.inradio #hdg { order: -1; }
+html.inradio #sigbox { top: 8px; right: 12px; max-height: calc(100% - 76px); } html.inradio #sigbox.solo { width: auto; padding: 0; background: none; border: 0; box-shadow: none; } html.inradio #card { top: auto; bottom: 64px; } #sigbox .sgaz { display: flex; flex-direction: column; gap: 5px; } #sigbox .sgaz .sb { width: 100%; text-align: left; } #sigbox > .sb { width: 100%; flex: none; }
+@media (max-width: 760px) { html.inradio #stage { --sl: 62px; } html.inradio #bar { max-width: calc(100% - 20px); } html.inradio #sigbox { top: 48px; right: 8px; } html.inradio #sigcard, html.inradio #sigcard.solo { z-index: 7; } html.inradio #card { left: 62px; } }
+@media (pointer: coarse) { html.inradio #stage.tbmin #toolbar button { height: 40px; } }
+@media (max-height: 470px) { html.inradio #stage.tbmin #toolbar button { height: 30px; } }
